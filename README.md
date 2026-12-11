@@ -1,0 +1,192 @@
+# engram
+
+Long-term memory for AI agents, in Rust. engram combines the ideas of
+[mem0](https://github.com/mem0ai/mem0) (LLM fact extraction, hybrid search, entity linking, a simple
+`add`/`search` API) and [Hindsight](https://github.com/hindsightai/hindsight) (retain / recall / reflect,
+four-strategy retrieval with rank fusion and reranking, consolidated observations, opinions, mental
+models, dispositions, memory defense) in a **single self-contained binary**.
+
+There's no Postgres, Qdrant, Docker or Python runtime: storage is embedded SQLite (FTS5 + an exact
+in-memory vector index), and embeddings and reranking run in-process via ONNX. The LLM can be local
+(Ollama, LM Studio, vLLM) or any of 25+ hosted providers.
+
+```
+engram serve      →  REST API · mem0-compatible API · MCP (HTTP + stdio) · web UI · background worker
+engram <command>  →  the same engine from the command line (embedded, or --url to a server)
+```
+
+## Features
+
+| | engram | mem0 | Hindsight |
+|---|---|---|---|
+| LLM fact extraction (self-contained facts, absolute dates, entities) | ✅ | ✅ | ✅ |
+| ADD-only append with dedup, or LLM ADD/UPDATE/DELETE reconcile | ✅ both (`retain.mode`) | ✅ | – |
+| Memory kinds: world facts, experiences, observations, opinions | ✅ | – | ✅ |
+| Retrieval: semantic + BM25 + entity/link graph + temporal | ✅ | partial | ✅ |
+| Reciprocal rank fusion + cross-encoder rerank + token budget | ✅ | – | ✅ |
+| Relative-time queries ("what happened last week?") | ✅ | ✅ | ✅ |
+| Entity resolution with aliases, co-occurrence graph | ✅ | ✅ | ✅ |
+| Background consolidation into observations (evidence, proof count) | ✅ | – | ✅ |
+| Reflect: agentic multi-round reasoning, opinions with confidence | ✅ | – | ✅ |
+| Bank disposition (skepticism / literalism / empathy), background | ✅ | – | ✅ |
+| Mental models (standing answers refreshed in the background) | ✅ | – | ✅ |
+| Memory defense: ~35 secret patterns + optional PII, redact or block | ✅ | – | ✅ |
+| Documents (re-retaining a document id replaces its memories) | ✅ | – | ✅ |
+| History / audit trail per memory | ✅ | ✅ | – |
+| Scopes: banks + user_id / agent_id / run_id / tags / metadata filters | ✅ | ✅ | ✅ |
+| REST API, mem0-compatible routes, MCP (HTTP per bank + stdio) | ✅ | ✅ | ✅ |
+| Web UI | ✅ | hosted | ✅ |
+| SDKs: Rust, Python (+ mem0 drop-in, OpenAI/Anthropic wrappers), TypeScript | ✅ | ✅ | ✅ |
+| Runs as one binary with embedded storage and local models | ✅ | – | – |
+
+## Quick start (Windows / macOS / Linux)
+
+Requirements: Rust 1.85+ (on Windows, the MSVC build tools), and an LLM. The commands below use
+[Ollama](https://ollama.com) locally.
+
+```powershell
+ollama pull qwen3:8b
+cargo build --release -p engram-cli
+```
+
+Create `engram.toml` (or run `engram init --provider ollama --model qwen3:8b`):
+
+```toml
+[llm]
+provider = "ollama"
+model = "qwen3:8b"          # qwen3:30b gives noticeably better extraction/consolidation if you have the VRAM
+
+[embedding]
+provider = "local"          # BAAI/bge-small-en-v1.5, downloaded on first use (~130 MB)
+
+[reranker]
+provider = "local"          # BAAI/bge-reranker-base, downloaded on first use (~1 GB)
+```
+
+Then:
+
+```powershell
+.\target\release\engram.exe serve
+```
+
+Open http://127.0.0.1:8888 for the web UI. See [engram.example.toml](engram.example.toml) for every option;
+any option can also be set with `ENGRAM_*` environment variables (e.g. `ENGRAM_LLM_MODEL`).
+
+### CLI
+
+```powershell
+engram retain demo "I started at Northwind Labs last Monday. My manager is Priya Raman." --timestamp 2026-11-20
+engram recall demo "Who is my manager?"
+engram reflect demo "What should I prepare for my first 1:1?"
+engram memories list demo --kind observation
+engram models create demo --name diet --question "What are the user's dietary constraints?"
+engram --url http://127.0.0.1:8888 recall demo "..."     # same commands against a running server
+```
+
+Every command supports `--json`. Run `engram <command> --help` for all flags.
+
+### Use it from Claude Code / Cursor (MCP)
+
+```powershell
+# HTTP (server running); tools are bound to the bank in the path
+claude mcp add --transport http engram http://127.0.0.1:8888/mcp/default
+# or stdio, no server needed
+claude mcp add engram -- C:\path\to\engram.exe mcp --bank default
+```
+
+Tools: `retain`, `recall`, `reflect`, `list_memories`, `delete_memory`.
+
+### Use it from code
+
+```python
+from engram_client import Engram
+mem = Engram("http://127.0.0.1:8888")
+mem.retain("demo", content="Sam is vegetarian.", user_id="sam")
+print(mem.recall("demo", "What does Sam eat?").results[0].memory.text)
+print(mem.reflect("demo", "Plan a team lunch for Sam").answer)
+
+# drop-in for mem0
+from engram_client.mem0 import Memory
+m = Memory()  # talks to the mem0-compatible routes
+m.add([{"role": "user", "content": "I love hiking"}], user_id="sam")
+m.search("hobbies", user_id="sam")
+```
+
+TypeScript: `clients/typescript` (`@engram/client`); Rust: `crates/engram-client`. The full REST contract
+is in [docs/API.md](docs/API.md); a live OpenAPI document is served at `/openapi.json`.
+
+## How it works
+
+**Retain:** redact secrets (memory defense) → chunk → LLM extracts self-contained facts (a date
+lookup table helps small models resolve "last Monday" / "by March") → embed → resolve entities (exact,
+alias, name containment, embedding similarity) → dedup (append mode) or LLM reconcile → store with
+temporal, semantic and causal links.
+
+**Recall:** the query is embedded once and four strategies run concurrently: vector similarity, BM25,
+graph spreading activation from the entities named in the query, and a time-range strategy when the
+query contains a time expression. Their rankings are merged with reciprocal rank fusion, then reranked
+by a cross-encoder, de-duplicated and cut to `top_k` and a token budget.
+
+**Reflect:** an agentic loop where the LLM sees retrieved memories (plus relevant mental models) and
+either searches again or answers with citations. It is shaped by the bank's background and
+disposition, and may form opinions with a confidence score that are saved as memories.
+
+**Background worker:** consolidates new facts into observations, one source at a time in
+chronological order, so newer information updates older beliefs. It also refreshes stale mental
+models.
+
+## Evaluation
+
+`engram-eval` replays four synthetic multi-month conversations (78 sessions in all) and asks 79
+questions in seven categories, scored by an LLM judge (qwen3:30b). Numbers below are from run8
+(2026-12-09), with local `bge-small-en-v1.5` embeddings and a fixed judge:
+
+| LLM (Ollama) | Answer mode | Consolidation | Overall | Single | Multi-hop | Temporal | Updates | Prefs | Assistant | Abstain |
+|---|---|---|---|---|---|---|---|---|---|---|
+| qwen3:30b | reflect | yes | **94%** | 100 | 89 | 100 | 94 | 100 | 100 | 62 |
+| qwen3:30b | reflect | no | 92% | 100 | 89 | 87 | 94 | 100 | 100 | 75 |
+| qwen3:30b | recall + 1 LLM call | yes | 92% | 100 | 89 | 93 | 94 | 86 | 83 | 100 |
+| qwen3:8b | reflect | no | 84% | 90 | 78 | 87 | 78 | 100 | 83 | 75 |
+| qwen3:8b | recall + 1 LLM call | no | 76% | 80 | 67 | 80 | 72 | 100 | 67 | 75 |
+
+**Recommendation:** qwen3:30b (MoE, ~18 GB VRAM) with `reflect` and consolidation on. qwen3:8b works
+but misses more details. Retain takes about 3 s per session, and recall about 0.2–0.5 s with the
+default reranker.
+
+Reranker sweep (retrieval only; 71 answerable questions; hit@3 = evidence in the top 3 results):
+
+| Reranker | Weight | hit@3 | hit@10 | MRR | Recall p50 |
+|---|---|---|---|---|---|
+| none | – | 54 | 64 | 0.617 | 5 ms |
+| jina-reranker-v1-turbo-en | 0.8 (old default) | 53 | 63 | 0.670 | 120 ms |
+| **bge-reranker-base** | **0.3 (default)** | **61** | 64 | **0.757** | ~160–390 ms |
+| bge-reranker-v2-m3 | 0.5 | 61 | 64 | 0.771 | ~1050 ms |
+
+Run it yourself: `cargo build --release -p engram-eval`, then `bash eval/run_all.sh` (the reports are written to `eval/results/`).
+
+## Workspace layout
+
+| Crate | Purpose |
+|---|---|
+| `engram-types` | Domain model, API types, config, `Store`/`Llm`/`Embedder`/`Reranker` traits, test doubles |
+| `engram-text` | Redaction patterns, time-expression parsing, robust LLM-JSON extraction, chunking |
+| `engram-store` | SQLite backend: FTS5 BM25, exact vector search, entity graph, history |
+| `engram-providers` | OpenAI-compatible (25+ presets), Anthropic, Ollama native, local ONNX embedder + reranker, Cohere/Jina/Voyage/TEI |
+| `engram-core` | The engine: retain, recall, reflect, consolidation, mental models |
+| `engram-server` | axum REST + mem0 routes + MCP (rmcp) + embedded web UI |
+| `engram-client` / `engram-cli` | Rust HTTP client; the `engram` binary |
+| `engram-eval` | Memory-quality benchmark on synthetic multi-session conversations |
+| `clients/python`, `clients/typescript` | SDKs |
+
+## Development
+
+```powershell
+cargo test --workspace                       # unit + integration tests, fully offline (mock LLM, hash embedder)
+$env:ENGRAM_LIVE_TESTS=1; cargo test -p engram-providers -- --nocapture   # live tests against Ollama + local models
+cd clients/python; .venv\Scripts\python -m pytest
+cd clients/typescript; npm test
+```
+
+## License
+
+MIT

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>engram</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/ui/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark" aria-hidden="true"></span>engram</div>
+    <div class="bank-picker">
+      <label for="bank-select">Bank</label>
+      <select id="bank-select" aria-label="Memory bank"></select>
+      <button id="new-bank-btn" class="small" type="button" title="Create a new bank">+ New bank</button>
+    </div>
+    <div class="spacer"></div>
+    <span id="health" class="health" title="Server health"><span class="dot"></span><span class="health-text">checking…</span></span>
+    <button id="config-btn" class="ghost" type="button" title="View effective server configuration">Config</button>
+    <button id="settings-btn" class="ghost" type="button" title="API key settings">Settings</button>
+  </header>
+  <nav class="tabs" id="tabs">
+    <a href="#/overview" data-route="overview">Overview</a>
+    <a href="#/retain" data-route="retain">Retain</a>
+    <a href="#/recall" data-route="recall">Recall</a>
+    <a href="#/reflect" data-route="reflect">Reflect</a>
+    <a href="#/memories" data-route="memories">Memories</a>
+    <a href="#/entities" data-route="entities">Entities</a>
+    <a href="#/documents" data-route="documents">Documents</a>
+    <a href="#/models" data-route="models">Mental models</a>
+  </nav>
+  <main id="view"></main>
+  <div id="toasts" aria-live="polite"></div>
+  <script type="module" src="/ui/app.js"></script>
+</body>
+</html>

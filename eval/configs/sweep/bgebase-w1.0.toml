@@ -1,0 +1,6 @@
+[reranker]
+provider = "local"
+model = "BAAI/bge-reranker-base"
+
+[recall]
+rerank_weight = 1.0

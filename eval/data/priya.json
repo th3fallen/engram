@@ -1,0 +1,136 @@
+{
+  "id": "priya",
+  "description": "PhD student in seabird ecology: advisor change, fieldwork, publications, health, relationship, language learning.",
+  "user_name": "Priya",
+  "sessions": [
+    {
+      "id": "p1",
+      "timestamp": "2026-01-08T10:30:00Z",
+      "turns": [
+        {"role": "user", "content": "Hi, I'm Priya, third-year PhD student at the University of Edinburgh. I study foraging behaviour of Atlantic puffins on the Isle of May."},
+        {"role": "assistant", "content": "Hi Priya! Puffins are a wonderful study system. What are you working on right now?"},
+        {"role": "user", "content": "Modelling how many fish each parent brings to the chick per hour. Lots of zeros, because many watches see no deliveries. My advisor Dr. Fiona MacLeod says lme4 is fine but the residuals look awful."},
+        {"role": "assistant", "content": "With that many zeros, I'd suggest the glmmTMB package in R. It supports zero-inflated negative binomial models with random effects, for example burrow and observation day as random intercepts."},
+        {"role": "user", "content": "Oh nice, trying glmmTMB this week. Also, random, but I'm learning Spanish on Duolingo, I'm on a 200-day streak!"},
+        {"role": "assistant", "content": "Impressive streak! Is it for travel or fieldwork?"},
+        {"role": "user", "content": "Mostly personal reasons, maybe I'll explain later haha."},
+        {"role": "assistant", "content": "Fair enough! Good luck with the models."}
+      ]
+    },
+    {
+      "id": "p2",
+      "timestamp": "2026-02-19T21:45:00Z",
+      "turns": [
+        {"role": "user", "content": "Rough week. My migraines are getting worse and I finally saw a neurologist. She put me on propranolol as a preventive."},
+        {"role": "assistant", "content": "I'm sorry you're dealing with that. Did she suggest any lifestyle changes as well?"},
+        {"role": "user", "content": "Cutting caffeine. So no more coffee for me, I've switched to rooibos tea, which I actually like."},
+        {"role": "assistant", "content": "Rooibos is a nice caffeine-free option. Keeping a headache diary can also help identify triggers."},
+        {"role": "user", "content": "I'm also stressed about my committee meeting on March 3. I need to present chapter 2, which is about puffin chick diet, mostly sandeels."},
+        {"role": "assistant", "content": "Lead with your key result on diet composition, then the methods. Committees like a clear one-slide summary at the start."},
+        {"role": "user", "content": "Good tip, thanks."}
+      ]
+    },
+    {
+      "id": "p3",
+      "timestamp": "2026-03-04T17:00:00Z",
+      "turns": [
+        {"role": "user", "content": "Committee meeting yesterday went really well! They want me to add a new chapter on chick growth rates though."},
+        {"role": "assistant", "content": "Congratulations! Adding a chick growth chapter fits nicely with your diet chapter. Want help outlining it?"},
+        {"role": "user", "content": "Yes please. Also big news: Fiona told us she's leaving Edinburgh this summer to take a professorship at the University of Tasmania."},
+        {"role": "assistant", "content": "That's a big change. Do you know who will supervise you after she leaves?"},
+        {"role": "user", "content": "Not yet, the department is figuring it out."},
+        {"role": "assistant", "content": "Here's an outline for the growth chapter: 1) growth curves fitted with logistic models, 2) effects of sandeel delivery rate on growth, 3) weather effects, 4) comparison with historical Isle of May data."},
+        {"role": "user", "content": "That's a great skeleton, thank you!"}
+      ]
+    },
+    {
+      "id": "p4",
+      "timestamp": "2026-04-28T19:20:00Z",
+      "turns": [
+        {"role": "user", "content": "Fieldwork season! I leave for the Isle of May on May 4 and I'll be out there for six weeks."},
+        {"role": "assistant", "content": "Exciting! Anything you need help preparing?"},
+        {"role": "user", "content": "Packing list. Last year my waterproofs completely failed and I was soaked every day."},
+        {"role": "assistant", "content": "For six weeks of North Sea weather I'd recommend a Paramo Velez jacket. It stays breathable and is easy to reproof. Also pack a power bank, spare head torch, waterproof notebooks and plenty of hand warmers."},
+        {"role": "user", "content": "Ordering the Paramo. The island has no shop, so I'm bringing six weeks of food too."},
+        {"role": "assistant", "content": "Plan simple, calorie-dense meals and lots of tea, rooibos in your case!"},
+        {"role": "user", "content": "Ha, yes. My girlfriend Ines is not thrilled I'll be gone so long."}
+      ]
+    },
+    {
+      "id": "p5",
+      "timestamp": "2026-06-20T12:00:00Z",
+      "turns": [
+        {"role": "user", "content": "Back on the mainland! Got back on Monday after six weeks on the Isle of May."},
+        {"role": "assistant", "content": "Welcome back! How was the season?"},
+        {"role": "user", "content": "Pretty bad for the puffins. Breeding success was only 0.45 chicks per pair because of two big storms in late May."},
+        {"role": "assistant", "content": "That's low. It could still make an interesting comparison in your growth chapter."},
+        {"role": "user", "content": "True. Also, my new supervisor is Dr. James Whitfield, since Fiona has now left for Tasmania. He's more of a stats person."},
+        {"role": "assistant", "content": "A stats-focused supervisor could really strengthen your modelling chapters."},
+        {"role": "user", "content": "And I can tell you the Spanish secret now: Ines is from Madrid, and I want to be able to talk to her family in Spanish."},
+        {"role": "assistant", "content": "That's a lovely reason. Have you considered a formal exam like the DELE to work towards?"},
+        {"role": "user", "content": "Maybe B1 later this year!"}
+      ]
+    },
+    {
+      "id": "p6",
+      "timestamp": "2026-08-14T15:30:00Z",
+      "turns": [
+        {"role": "user", "content": "Submitted my first paper on Monday! The diet chapter went to Marine Ecology Progress Series."},
+        {"role": "assistant", "content": "Congratulations, Priya! That's a big milestone."},
+        {"role": "user", "content": "Health update: propranolol made me exhausted, so in July my neurologist switched me to topiramate. Migraines are way better now."},
+        {"role": "assistant", "content": "Really glad it's working better. Keep tracking side effects and mention any tingling or word-finding issues to her, as those are common with topiramate."},
+        {"role": "user", "content": "Will do. Ines and I also went hiking in the Cairngorms last weekend, so nice to be somewhere quiet."},
+        {"role": "assistant", "content": "The Cairngorms are beautiful in August. Sounds like a perfect break."}
+      ]
+    },
+    {
+      "id": "p7",
+      "timestamp": "2026-10-02T20:10:00Z",
+      "turns": [
+        {"role": "user", "content": "The MEPS paper got rejected. Reviewer 2 hated the sample size."},
+        {"role": "assistant", "content": "I'm sorry, that's painful. Where are you thinking of submitting next?"},
+        {"role": "user", "content": "James suggested Journal of Avian Biology. I addressed the sample size comments and resubmitted there yesterday."},
+        {"role": "assistant", "content": "Good plan, and addressing the comments first should help."},
+        {"role": "user", "content": "Also my thesis deadline got extended from March 2027 to June 2027 because of the supervisor change. Huge relief."},
+        {"role": "assistant", "content": "That extra time will help with the new growth chapter."},
+        {"role": "user", "content": "And Ines moved in with me in Edinburgh in September! She got a job at a design studio in Leith."},
+        {"role": "assistant", "content": "That's wonderful news, congratulations to you both!"}
+      ]
+    },
+    {
+      "id": "p8",
+      "timestamp": "2026-11-25T18:40:00Z",
+      "turns": [
+        {"role": "user", "content": "I passed the DELE B1 exam!! Results came out this month."},
+        {"role": "assistant", "content": "¡Enhorabuena, Priya! That's a real achievement."},
+        {"role": "user", "content": "Broke my Duolingo streak in the process though, ha. We're spending Christmas in Madrid with Ines's family. Any tips for things to do?"},
+        {"role": "assistant", "content": "The Prado and Retiro Park are classics, and the Christmas market in Plaza Mayor is fun."},
+        {"role": "user", "content": "Honestly I hate crowded tourist spots. I'd much rather get out into nature and do some hiking."},
+        {"role": "assistant", "content": "Then try a day trip to the Sierra de Guadarrama: the Penalara trails are about an hour from Madrid and much quieter. Cercedilla is a nice base for winter walks."},
+        {"role": "user", "content": "Guadarrama sounds perfect, adding it to the list."}
+      ]
+    }
+  ],
+  "questions": [
+    {"id": "priya-01", "category": "single_hop", "question": "What species does Priya study for her PhD?", "answer": "Atlantic puffins (their foraging behaviour).", "evidence_keywords": ["puffin"], "evidence_sessions": ["p1"]},
+    {"id": "priya-02", "category": "single_hop", "question": "What was the puffin breeding success in Priya's 2026 field season, and what caused it?", "answer": "0.45 chicks per pair, low because of two big storms in late May.", "evidence_keywords": ["0.45"], "evidence_sessions": ["p5"]},
+    {"id": "priya-03", "category": "knowledge_update", "question": "Who is Priya's current PhD supervisor?", "answer": "Dr. James Whitfield (Dr. Fiona MacLeod left for the University of Tasmania).", "evidence_keywords": ["Whitfield"], "evidence_sessions": ["p5"]},
+    {"id": "priya-04", "category": "knowledge_update", "question": "What medication is Priya currently taking to prevent migraines?", "answer": "Topiramate (switched from propranolol in July 2026).", "evidence_keywords": ["topiramate"], "evidence_sessions": ["p6"]},
+    {"id": "priya-05", "category": "knowledge_update", "question": "Which journal is Priya's diet-chapter paper currently under review at?", "answer": "Journal of Avian Biology (it was rejected by Marine Ecology Progress Series).", "evidence_keywords": ["Avian Biology"], "evidence_sessions": ["p7"]},
+    {"id": "priya-06", "category": "knowledge_update", "question": "What is Priya's thesis submission deadline?", "answer": "June 2027 (extended from March 2027).", "evidence_keywords": [["June 2027", "2027-06"]], "evidence_sessions": ["p7"]},
+    {"id": "priya-07", "category": "knowledge_update", "question": "Where does Priya's girlfriend Ines live now?", "answer": "In Edinburgh with Priya (she moved in in September 2026).", "evidence_keywords": ["Ines", ["moved in", "Edinburgh"]], "evidence_sessions": ["p7"]},
+    {"id": "priya-08", "category": "temporal", "question": "On what date was Priya's thesis committee meeting?", "answer": "March 3, 2026.", "evidence_keywords": ["committee"], "evidence_sessions": ["p2", "p3"]},
+    {"id": "priya-09", "category": "temporal", "question": "When did Priya's 2026 fieldwork on the Isle of May start and end?", "answer": "From May 4 to June 15, 2026 (about six weeks).", "evidence_keywords": [["May 4", "2026-05-04"], ["June 15", "2026-06-15", "15 June", "got back", "returned"]], "evidence_sessions": ["p4", "p5"]},
+    {"id": "priya-10", "category": "temporal", "question": "Did Ines move to Edinburgh before or after Priya first submitted her paper to Marine Ecology Progress Series?", "answer": "After: the paper was submitted on August 10, 2026 and Ines moved in in September 2026.", "evidence_keywords": [["Marine Ecology", "MEPS"], ["moved in"]], "evidence_sessions": ["p6", "p7"]},
+    {"id": "priya-11", "category": "temporal", "question": "Which Spanish exam did Priya pass, and when did she get the result?", "answer": "The DELE B1, in November 2026.", "evidence_keywords": ["DELE"], "evidence_sessions": ["p8"]},
+    {"id": "priya-12", "category": "multi_hop", "question": "Why is Priya learning Spanish?", "answer": "Because her girlfriend Ines is from Madrid and Priya wants to talk to Ines's family in Spanish.", "evidence_keywords": ["Madrid"], "evidence_sessions": ["p5"]},
+    {"id": "priya-13", "category": "multi_hop", "question": "Where did Priya's first PhD supervisor go after leaving Edinburgh?", "answer": "To a professorship at the University of Tasmania (Dr. Fiona MacLeod).", "evidence_keywords": ["Tasmania"], "evidence_sessions": ["p3"]},
+    {"id": "priya-14", "category": "preference", "question": "What does Priya drink instead of coffee?", "answer": "Rooibos tea (she cut caffeine because of migraines).", "evidence_keywords": ["rooibos"], "evidence_sessions": ["p2"]},
+    {"id": "priya-15", "category": "preference", "question": "What kind of activities does Priya prefer when traveling?", "answer": "Hiking and quiet nature; she dislikes crowded tourist spots.", "evidence_keywords": [["hik", "crowd", "nature"]], "evidence_sessions": ["p8"]},
+    {"id": "priya-16", "category": "assistant_experience", "question": "Which R package did the assistant recommend for Priya's zero-inflated count data?", "answer": "glmmTMB.", "evidence_keywords": ["glmmTMB"], "evidence_sessions": ["p1"]},
+    {"id": "priya-17", "category": "assistant_experience", "question": "What jacket did the assistant recommend for Priya's fieldwork?", "answer": "A Paramo Velez jacket.", "evidence_keywords": ["Paramo"], "evidence_sessions": ["p4"]},
+    {"id": "priya-18", "category": "assistant_experience", "question": "Where did the assistant suggest Priya go hiking near Madrid?", "answer": "The Sierra de Guadarrama (Penalara trails, with Cercedilla as a base).", "evidence_keywords": ["Guadarrama"], "evidence_sessions": ["p8"]},
+    {"id": "priya-19", "category": "abstention", "question": "What is the name of Priya's brother?", "answer": "Not mentioned: Priya never mentioned a brother.", "evidence_keywords": []},
+    {"id": "priya-20", "category": "abstention", "question": "Which conference did Priya present her puffin research at in 2026?", "answer": "Not mentioned: no conference presentation was ever discussed.", "evidence_keywords": []}
+  ]
+}

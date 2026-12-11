@@ -1,0 +1,13 @@
+# eval default stack (same as built-in defaults)
+[llm]
+provider = "ollama"
+model = "qwen3:8b"
+disable_thinking = true
+
+[embedding]
+provider = "local"
+model = "BAAI/bge-small-en-v1.5"
+
+[reranker]
+provider = "local"
+model = "jinaai/jina-reranker-v1-turbo-en"

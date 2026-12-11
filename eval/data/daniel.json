@@ -1,0 +1,135 @@
+{
+  "id": "daniel",
+  "description": "Bakery owner: POS choice, hiring, second location, pricing, family.",
+  "user_name": "Daniel",
+  "sessions": [
+    {
+      "id": "d1",
+      "timestamp": "2026-01-20T14:00:00Z",
+      "turns": [
+        {"role": "user", "content": "Hey, I'm Daniel. I own a bakery called Crumb & Co. on South Congress in Austin. Six employees, mostly pastries and sourdough."},
+        {"role": "assistant", "content": "Nice to meet you, Daniel! What can I help with?"},
+        {"role": "user", "content": "Our point-of-sale is Square and it's getting clunky with online pre-orders. Should I switch to Toast or stay on Square?"},
+        {"role": "assistant", "content": "For a bakery with pre-orders and a growing team, I'd recommend Toast: its online ordering, kitchen display and inventory tools are built for food businesses. Square is cheaper and simpler, but you're outgrowing it."},
+        {"role": "user", "content": "Makes sense. My wife Ngozi does our books part-time on top of her job at an accounting firm, she'll want to see the costs."},
+        {"role": "assistant", "content": "I can put together a cost comparison for her: monthly software fees, card processing rates and hardware."},
+        {"role": "user", "content": "Please keep it short. I prefer bullet points, I read everything on my phone between bakes."},
+        {"role": "assistant", "content": "- Toast: about $69/month base plus hardware, processing around 2.49% + 15c\n- Square: free base plan, processing 2.6% + 15c\n- Toast wins once you need online ordering and a kitchen display"},
+        {"role": "user", "content": "Perfect. Funny thing, I'm allergic to tree nuts, so we've never sold anything with almonds or walnuts. Customers ask for almond croissants all the time."},
+        {"role": "assistant", "content": "Being nut-free can actually be a selling point for families with allergies. You could market it explicitly."}
+      ]
+    },
+    {
+      "id": "d2",
+      "timestamp": "2026-02-14T22:30:00Z",
+      "turns": [
+        {"role": "user", "content": "Valentine's Day was insane. We sold 400 croissants and ran out of heart-shaped sourdough by 10am."},
+        {"role": "assistant", "content": "What a day! Congratulations."},
+        {"role": "user", "content": "Bad timing though: my head baker Marcus quit yesterday. He's moving to Denver to be closer to his parents."},
+        {"role": "assistant", "content": "That's a tough loss right before a busy season. Do you want help writing a job posting for a new head baker?"},
+        {"role": "user", "content": "Yes please. Early shifts starting 4am, must know laminated doughs and sourdough."},
+        {"role": "assistant", "content": "Draft: Crumb & Co. is hiring a Head Baker. Lead our early team (shifts from 4am), own lamination and sourdough programs, and mentor two junior bakers. Pay: $24/hour plus tips and paid time off. Experience with laminated doughs required."},
+        {"role": "user", "content": "Good, posting it on Culinary Agents and Indeed tonight."},
+        {"role": "assistant", "content": "Also ask your regulars and local baking schools; referrals often find the best bakers."}
+      ]
+    },
+    {
+      "id": "d3",
+      "timestamp": "2026-03-09T13:10:00Z",
+      "turns": [
+        {"role": "user", "content": "Found our new head baker! Sofia Ramirez, she ran the pastry program at a hotel in San Antonio. She starts next Monday, March 16."},
+        {"role": "assistant", "content": "Fantastic news! Hotel pastry experience is a great fit for lamination."},
+        {"role": "user", "content": "Also we switched to Toast last week. Took a weekend to set up but pre-orders are way smoother."},
+        {"role": "assistant", "content": "Glad the switch went well. Make sure to set up the kitchen display so Sofia's team sees pre-orders in real time."},
+        {"role": "user", "content": "Totally. Personal stuff: my daughter Ada turns 8 this weekend and wants a unicorn cake. My son Tobi, he's 5, wants a dinosaur one. Same party."},
+        {"role": "assistant", "content": "A unicorn-versus-dinosaur cake is a fun challenge! You could do a two-tier cake with one theme on each tier."},
+        {"role": "user", "content": "Ha, Sofia's first project then."}
+      ]
+    },
+    {
+      "id": "d4",
+      "timestamp": "2026-04-25T15:40:00Z",
+      "turns": [
+        {"role": "user", "content": "Thinking seriously about a second location. Two options: a spot on East Cesar Chavez in East Austin, or a strip-mall unit in Round Rock."},
+        {"role": "assistant", "content": "Here's a quick comparison:\n- East Austin: strong foot traffic, younger crowd, higher rent, limited parking\n- Round Rock: lower rent, lots of parking, more families, mostly car traffic\nGiven your walk-in pastry business, I'd lean East Austin for foot traffic."},
+        {"role": "user", "content": "That's my gut too. I'm applying for an SBA 7(a) loan of $180,000 through Frost Bank to fund the build-out."},
+        {"role": "assistant", "content": "Have your last two years of financials and a projection for the new location ready. Ngozi's books will help a lot here."},
+        {"role": "user", "content": "She's already on it. Also need a bigger oven eventually, our current deck oven is maxed out."},
+        {"role": "assistant", "content": "Used deck ovens from restaurant auctions can save you a lot. Look for Doyon or Bakers Pride models."}
+      ]
+    },
+    {
+      "id": "d5",
+      "timestamp": "2026-06-12T20:15:00Z",
+      "turns": [
+        {"role": "user", "content": "Plot twist: the East Austin landlord backed out at the last minute. So we signed a lease for the Round Rock unit instead."},
+        {"role": "assistant", "content": "Frustrating, but Round Rock's lower rent and parking are real advantages. When are you hoping to open?"},
+        {"role": "user", "content": "Planning for September. The SBA loan got approved last week, so build-out starts in July."},
+        {"role": "assistant", "content": "Congrats on the loan approval! A September opening gives you about two months of build-out, which is tight but realistic."},
+        {"role": "user", "content": "Also, can you text-style your answers? Short bullets. I really don't have time for long paragraphs and I hate phone calls, text is always better for me."},
+        {"role": "assistant", "content": "- Got it: short bullets only\n- I'll keep answers brief"},
+        {"role": "user", "content": "Thanks. Sofia has been incredible, I'm thinking of having her run the new location."}
+      ]
+    },
+    {
+      "id": "d6",
+      "timestamp": "2026-08-30T19:00:00Z",
+      "turns": [
+        {"role": "user", "content": "Ugh, permit delays with the city. Round Rock opening is pushed to October 3."},
+        {"role": "assistant", "content": "- Annoying but common\n- Use the extra time to train staff and do a soft opening for friends and family"},
+        {"role": "user", "content": "Good idea. Big decision made: Sofia will run the Round Rock location as manager and head baker there."},
+        {"role": "assistant", "content": "- Great choice, she knows your standards\n- Promote someone at South Congress to lead the early shift"},
+        {"role": "user", "content": "Also bought a used Doyon deck oven at an auction for $14,000. Basically new."},
+        {"role": "assistant", "content": "- Great price, new ones run over $30k\n- Get it serviced before installation"}
+      ]
+    },
+    {
+      "id": "d7",
+      "timestamp": "2026-10-06T21:20:00Z",
+      "turns": [
+        {"role": "user", "content": "We opened Round Rock on Saturday!! Sold out by noon."},
+        {"role": "assistant", "content": "- Congratulations!\n- Selling out on day one is a great problem to have"},
+        {"role": "user", "content": "We're up to 11 employees total now across both shops."},
+        {"role": "assistant", "content": "- That's nearly double since January\n- Time to formalize scheduling and payroll"},
+        {"role": "user", "content": "Speaking of which, Ngozi quit the accounting firm. She's now our full-time CFO."},
+        {"role": "assistant", "content": "- Big step for the family business\n- Having a full-time CFO will help with the loan and expansion"},
+        {"role": "user", "content": "One scare though: a customer had an allergic reaction to an almond-flour macaron we were reselling from an outside supplier. She's okay, but we stopped using outside suppliers completely. Everything is baked in-house and nut-free now."},
+        {"role": "assistant", "content": "- Glad she's okay\n- Right call given your nut-free promise\n- Post a clear allergen policy at both counters"}
+      ]
+    },
+    {
+      "id": "d8",
+      "timestamp": "2026-11-18T16:45:00Z",
+      "turns": [
+        {"role": "user", "content": "Thanksgiving prep. We have 300 pie pre-orders already. When should I cut off orders?"},
+        {"role": "assistant", "content": "- Cut off pre-orders on Sunday, November 22\n- That leaves three bake days before Thanksgiving on the 26th\n- Turn off the Toast online pre-order item automatically at the cutoff"},
+        {"role": "user", "content": "Done. Also, butter prices went crazy, so we raised the croissant price from $4.25 to $4.75 this month."},
+        {"role": "assistant", "content": "- Reasonable, still below most Austin bakeries\n- Put a small note at the register explaining the change"},
+        {"role": "user", "content": "Ada wants to help decorate pies this year. Tobi just wants to eat them."},
+        {"role": "assistant", "content": "- Sounds like a perfect division of labor"}
+      ]
+    }
+  ],
+  "questions": [
+    {"id": "daniel-01", "category": "single_hop", "question": "What is the name of Daniel's bakery?", "answer": "Crumb & Co.", "evidence_keywords": ["Crumb"], "evidence_sessions": ["d1"]},
+    {"id": "daniel-02", "category": "single_hop", "question": "What food allergy does Daniel have?", "answer": "He is allergic to tree nuts.", "evidence_keywords": [["nut"]], "evidence_sessions": ["d1"]},
+    {"id": "daniel-03", "category": "single_hop", "question": "How much did Daniel pay for the deck oven he bought?", "answer": "$14,000 (a used Doyon deck oven bought at auction).", "evidence_keywords": [["14,000", "14000", "14k"]], "evidence_sessions": ["d6"]},
+    {"id": "daniel-04", "category": "knowledge_update", "question": "Where is Daniel's second bakery location?", "answer": "Round Rock (the East Austin option fell through when the landlord backed out).", "evidence_keywords": ["Round Rock"], "evidence_sessions": ["d5"]},
+    {"id": "daniel-05", "category": "knowledge_update", "question": "How many employees does Daniel have now?", "answer": "11 employees across both shops.", "evidence_keywords": [["11 employees", "eleven"]], "evidence_sessions": ["d7"]},
+    {"id": "daniel-06", "category": "knowledge_update", "question": "What does Daniel's wife Ngozi do for work now?", "answer": "She is the bakery's full-time CFO (she quit her accounting firm job).", "evidence_keywords": ["CFO"], "evidence_sessions": ["d7"]},
+    {"id": "daniel-07", "category": "knowledge_update", "question": "What is the current price of a croissant at Daniel's bakery?", "answer": "$4.75 (raised from $4.25 in November 2026).", "evidence_keywords": ["4.75"], "evidence_sessions": ["d8"]},
+    {"id": "daniel-08", "category": "knowledge_update", "question": "When did Daniel's second location open?", "answer": "October 3, 2026 (originally planned for September, delayed by permits).", "evidence_keywords": [["October 3", "Oct 3", "2026-10-03", "opened"]], "evidence_sessions": ["d6", "d7"]},
+    {"id": "daniel-09", "category": "temporal", "question": "On what date did Daniel's head baker Marcus quit?", "answer": "February 13, 2026.", "evidence_keywords": ["Marcus"], "evidence_sessions": ["d2"]},
+    {"id": "daniel-10", "category": "temporal", "question": "What was the start date of Daniel's new head baker?", "answer": "March 16, 2026 (Sofia Ramirez).", "evidence_keywords": ["Sofia", ["March 16", "2026-03-16"]], "evidence_sessions": ["d3"]},
+    {"id": "daniel-11", "category": "temporal", "question": "What happened at Daniel's business in early October 2026?", "answer": "The Round Rock location opened on October 3, 2026 and sold out by noon.", "evidence_keywords": ["Round Rock", ["opened", "sold out"]], "evidence_sessions": ["d7"]},
+    {"id": "daniel-12", "category": "multi_hop", "question": "Who runs Daniel's Round Rock location, and where did she work before joining Crumb & Co.?", "answer": "Sofia Ramirez; she previously ran the pastry program at a hotel in San Antonio.", "evidence_keywords": ["Sofia", "San Antonio"], "evidence_sessions": ["d3", "d6"]},
+    {"id": "daniel-13", "category": "multi_hop", "question": "Why did Daniel stop using outside suppliers?", "answer": "A customer had an allergic reaction to an almond-flour macaron from an outside supplier; the bakery is nut-free (Daniel has a tree nut allergy), so now everything is baked in-house.", "evidence_keywords": ["supplier"], "evidence_sessions": ["d7"]},
+    {"id": "daniel-14", "category": "preference", "question": "How does Daniel prefer the assistant to format its answers?", "answer": "Short, concise bullet points (text-style; he reads on his phone).", "evidence_keywords": ["bullet"], "evidence_sessions": ["d1", "d5"]},
+    {"id": "daniel-15", "category": "preference", "question": "Does Daniel prefer phone calls or text messages?", "answer": "Text; he hates phone calls.", "evidence_keywords": [["phone call", "text"]], "evidence_sessions": ["d5"]},
+    {"id": "daniel-16", "category": "assistant_experience", "question": "Which point-of-sale system did the assistant recommend to Daniel?", "answer": "Toast (over Square).", "evidence_keywords": ["Toast"], "evidence_sessions": ["d1"]},
+    {"id": "daniel-17", "category": "assistant_experience", "question": "What hourly pay did the assistant put in the head baker job posting it drafted?", "answer": "$24 per hour (plus tips and paid time off).", "evidence_keywords": [["$24", "24/hour", "24 per hour", "24 an hour"]], "evidence_sessions": ["d2"]},
+    {"id": "daniel-18", "category": "assistant_experience", "question": "Which second-location option did the assistant originally lean towards, and was it the one Daniel ended up with?", "answer": "The assistant leaned towards East Austin for foot traffic, but Daniel ended up in Round Rock because the East Austin landlord backed out.", "evidence_keywords": ["East Austin", "Round Rock"], "evidence_sessions": ["d4", "d5"]},
+    {"id": "daniel-19", "category": "abstention", "question": "What is the name of Daniel's dog?", "answer": "Not mentioned: Daniel never mentioned having a dog.", "evidence_keywords": []},
+    {"id": "daniel-20", "category": "abstention", "question": "What is the monthly rent for the Round Rock location?", "answer": "Not mentioned: the rent amount was never given.", "evidence_keywords": []}
+  ]
+}

@@ -1,0 +1,31 @@
+[package]
+name = "engram-eval"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Memory-quality evaluation harness for engram (retain / recall / reflect on a real model stack)"
+publish = false
+
+[dependencies]
+engram-types.workspace = true
+engram-core.workspace = true
+engram-store.workspace = true
+engram-providers.workspace = true
+tokio.workspace = true
+async-trait.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+chrono.workspace = true
+uuid.workspace = true
+anyhow.workspace = true
+toml.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+clap = { version = "4.6.10", features = ["derive"] }
+
+[[bin]]
+name = "engram-eval"
+path = "src/main.rs"
+
+[dev-dependencies]
+engram-text.workspace = true

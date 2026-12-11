@@ -1,0 +1,31 @@
+[package]
+name = "engram-server"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "engram REST + MCP server and web UI"
+
+[dependencies]
+engram-types.workspace = true
+engram-core.workspace = true
+engram-store.workspace = true
+engram-providers.workspace = true
+tokio.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tracing.workspace = true
+futures.workspace = true
+uuid.workspace = true
+chrono.workspace = true
+axum = "0.8"
+tower = { version = "0.5", features = ["util"] }
+tower-http = { version = "0.6", features = ["cors", "trace"] }
+rmcp = { version = "3.13", features = ["server", "macros", "transport-io", "transport-streamable-http-server", "schemars"] }
+schemars = "1"
+md-5 = "0.10"
+tokio-util = "0.7"
+
+[dev-dependencies]
+tower = { version = "0.5", features = ["util"] }
+http-body-util = "0.1"
+reqwest.workspace = true

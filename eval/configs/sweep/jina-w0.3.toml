@@ -1,0 +1,6 @@
+[reranker]
+provider = "local"
+model = "jinaai/jina-reranker-v1-turbo-en"
+
+[recall]
+rerank_weight = 0.3

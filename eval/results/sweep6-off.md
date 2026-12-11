@@ -1,0 +1,439 @@
+# engram-eval run 2026-12-10 03:33 UTC
+
+- answer mode: `none`, consolidate: `false`, llm: `ollama/qwen3:8b`, judge: `ollama/qwen3:8b`, embedder: `local/bge-small-en-v1.5`, reranker: `none`
+- db: `eval/results/db/run6/base/engram.db`
+
+| metric | value |
+|---|---|
+| **overall accuracy** | **0.0%** (0/79) |
+| abstention | 0.0% (0/8) |
+| assistant_experience | 0.0% (0/12) |
+| knowledge_update | 0.0% (0/18) |
+| multi_hop | 0.0% (0/9) |
+| preference | 0.0% (0/7) |
+| single_hop | 0.0% (0/10) |
+| temporal | 0.0% (0/15) |
+| retrieval hit@k (non-abstention) | 90.1% |
+| evidence stored at all | 98.6% |
+| top-50 reranked: hit@3 / @5 / @10 / @20, MRR | 76.1% / 85.9% / 90.1% / 90.1%, 0.617 |
+| top-50 no-rerank: hit@3 / @5 / @10 / @20, MRR | 76.1% / 85.9% / 90.1% / 90.1%, 0.617 |
+| extraction calls / truncated (hit max_tokens) / retried | 32 / 0 / 0 (108716 ms total) |
+| sessions with no memory events | 0 |
+| retain latency mean / p95 | 3460 / 4661 ms |
+| recall latency mean / p95 | 8 / 7 ms |
+| answer latency mean / p95 | 0 / 0 ms |
+| memories / entities / links / observations | 224 / 121 / 357 / 0 |
+| memories by kind | {"experience": 58, "observation": 0, "opinion": 0, "world": 166} |
+| errors | 0 |
+
+## By scenario
+
+| scenario | accuracy |
+|---|---|
+| daniel | 0.0% (0/20) |
+| hal | 0.0% (0/20) |
+| maya | 0.0% (0/19) |
+| priya | 0.0% (0/20) |
+
+## Auto-classified failure causes
+
+| cause | count |
+|---|---|
+
+## Failed questions
+
+- **daniel-01** (single_hop) _What is the name of Daniel's bakery?_
+  - gold: Crumb & Co.
+  - answer: 
+  - judge: 
+  - cause: `?`; hit@k=Some(true) stored=Some(true) rank(rerank)=Some(3) rank(no-rerank)=Some(3)
+- **daniel-02** (single_hop) _What food allergy does Daniel have?_
+  - gold: He is allergic to tree nuts.
+  - answer: 
+  - judge: 
+  - cause: `?`; hit@k=Some(true) stored=Some(true) rank(rerank)=Some(1) rank(no-rerank)=Some(1)
+- **daniel-03** (single_hop) _How much did Daniel pay for the deck oven he bought?_
+  - gold: $14,000 (a used Doyon deck oven bought at auction).
+  - answer: 
+  - judge: 
+  - cause: `?`; hit@k=Some(true) stored=Some(true) rank(rerank)=Some(1) rank(no-rerank)=Some(1)
+- **daniel-04** (knowledge_update) _Where is Daniel's second bakery location?_
+  - gold: Round Rock (the East Austin option fell through when the landlord backed out).
+  - answer: 
+  - judge: 
+  - cause: `?`; hit@k=Some(true) stored=Some(true) rank(rerank)=Some(3) rank(no-rerank)=Some(3)
+- **daniel-05** (knowledge_update) _How many employees does Daniel have now?_
+  - gold: 11 employees across both shops.
+  - answer: 
+  - judge: 
+  - cause: `?`; hit@k=Some(true) stored=Some(true) rank(rerank)=Some(1) rank(no-rerank)=Some(1)
+- **daniel-06** (knowledge_update) _What does Daniel's wife Ngozi do for work now?_
+  - gold: She is the bakery's full-time CFO (she quit her accounting firm job).
+  - answer: 
+  - judge: 
+  - cause: `?`; hit@k=Some(true) stored=Some(true) rank(rerank)=Some(3) rank(no-rerank)=Some(3)
+- **daniel-07** (knowledge_update) _What is the current price of a croissant at Daniel's bakery?_
+  - gold: $4.75 (raised from $4.25 in November 2026).
+  - answer: 
+  - judge: 
+  - cause: `?`; hit@k=Some(true) stored=Some(true) rank(rerank)=Some(3) rank(no-rerank)=Some(3)
+- **daniel-08** (knowledge_update) _When did Daniel's second location open?_
+  - gold: October 3, 2026 (originally planned for September, delayed by permits).
+  - answer: 
+  - judge: 
+  - cause: `?`; hit@k=Some(true) stored=Some(true) rank(rerank)=Some(4) rank(no-rerank)=Some(4)
+- **daniel-09** (temporal) _On what date did Daniel's head baker Marcus quit?_
+  - gold: February 13, 2026.
+  - answer: 
+  - judge: 
+  - cause: `?`; hit@k=Some(true) stored=Some(true) rank(rerank)=Some(1) rank(no-rerank)=Some(1)
+- **daniel-10** (temporal) _What was the start date of Daniel's new head baker?_
+  - gold: March 16, 2026 (Sofia Ramirez).
+  - answer: 
+  - judge: 
+  - cause: `?`; hit@k=Some(true) stored=Some(true) rank(rerank)=Some(1) rank(no-rerank)=Some(1)
+- **daniel-11** (temporal) _What happened at Daniel's business in early October 2026?_
+  - gold: The Round Rock location opened on October 3, 2026 and sold out by noon.
+  - answer: 
+  - judge: 
+  - cause: `?`; hit@k=Some(true) stored=Some(true) rank(rerank)=Some(1) rank(no-rerank)=Some(1)
+- **daniel-12** (multi_hop) _Who runs Daniel's Round Rock location, and where did she work before joining Crumb & Co.?_
+  - gold: Sofia Ramirez; she previously ran the pastry program at a hotel in San Antonio.
+  - answer: 
+  - judge: 
+  - cause: `?`; hit@k=Some(false) stored=Some(true) rank(rerank)=Some(25) rank(no-rerank)=Some(25)
+- **daniel-13** (multi_hop) _Why did Daniel stop using outside suppliers?_
+  - gold: A customer had an allergic reaction to an almond-flour macaron from an outside supplier; the bakery is nut-free (Daniel has a tree nut allergy), so now everything is baked in-house.
+  - answer: 
+  - judge: 
+  - cause: `?`; hit@k=Some(true) stored=Some(true) rank(rerank)=Some(1) rank(no-rerank)=Some(1)
+- **daniel-14** (preference) _How does Daniel prefer the assistant to format its answers?_
+  - gold: Short, concise bullet points (text-style; he reads on his phone).
+  - answer: 
+  - judge: 
+  - cause: `?`; hit@k=Some(true) stored=Some(true) rank(rerank)=Some(4) rank(no-rerank)=Some(4)
+- **daniel-15** (preference) _Does Daniel prefer phone calls or text messages?_
+  - gold: Text; he hates phone calls.
+  - answer: 
+  - judge: 
+  - cause: `?`; hit@k=Some(true) stored=Some(true) rank(rerank)=Some(1) rank(no-rerank)=Some(1)
+- **daniel-16** (assistant_experience) _Which point-of-sale system did the assistant recommend to Daniel?_
+  - gold: Toast (over Square).
+  - answer: 
+  - judge: 
+  - cause: `?`; hit@k=Some(true) stored=Some(true) rank(rerank)=Some(1) rank(no-rerank)=Some(1)
+- **daniel-17** (assistant_experience) _What hourly pay did the assistant put in the head baker job posting it drafted?_
+  - gold: $24 per hour (plus tips and paid time off).
+  - answer: 
+  - judge: 
+  - cause: `?`; hit@k=Some(true) stored=Some(true) rank(rerank)=Some(1) rank(no-rerank)=Some(1)
+- **daniel-18** (assistant_experience) _Which second-location option did the assistant originally lean towards, and was it the one Daniel ended up with?_
+  - gold: The assistant leaned towards East Austin for foot traffic, but Daniel ended up in Round Rock because the East Austin landlord backed out.
+  - answer: 
+  - judge: 
+  - cause: `?`; hit@k=Some(true) stored=Some(true) rank(rerank)=Some(1) rank(no-rerank)=Some(1)
+- **daniel-19** (abstention) _What is the name of Daniel's dog?_
+  - gold: Not mentioned: Daniel never mentioned having a dog.
+  - answer: 
+  - judge: 
+  - cause: `?`; hit@k=None stored=None rank(rerank)=None rank(no-rerank)=None
+- **daniel-20** (abstention) _What is the monthly rent for the Round Rock location?_
+  - gold: Not mentioned: the rent amount was never given.
+  - answer: 
+  - judge: 
+  - cause: `?`; hit@k=None stored=None rank(rerank)=None rank(no-rerank)=None
+- **hal-01** (single_hop) _What subject did Hal teach before he retired?_
+  - gold: High school chemistry (for 34 years).
+  - answer: 
+  - judge: 
+  - cause: `?`; hit@k=Some(true) stored=Some(true) rank(rerank)=Some(3) rank(no-rerank)=Some(3)
+- **hal-02** (single_hop) _Who did Hal sell his old car to, and for how much?_
+  - gold: To his neighbor Gary, for $3,500.
+  - answer: 
+  - judge: 
+  - cause: `?`; hit@k=Some(true) stored=Some(true) rank(rerank)=Some(2) rank(no-rerank)=Some(2)
+- **hal-03** (knowledge_update) _What car does Hal drive now?_
+  - gold: A blue 2026 Toyota RAV4 Hybrid (he sold his 2011 Subaru Outback).
+  - answer: 
+  - judge: 
+  - cause: `?`; hit@k=Some(true) stored=Some(true) rank(rerank)=Some(5) rank(no-rerank)=Some(5)
+- **hal-04** (knowledge_update) _What dose of lisinopril is Hal currently taking?_
+  - gold: 20 mg a day (increased from 10 mg in July 2026).
+  - answer: 
+  - judge: 
+  - cause: `?`; hit@k=Some(true) stored=Some(true) rank(rerank)=Some(1) rank(no-rerank)=Some(1)
+- **hal-05** (knowledge_update) _How many grandchildren does Hal have?_
+  - gold: Three: Owen, Mia and Hazel (born November 14, 2026).
+  - answer: 
+  - judge: 
+  - cause: `?`; hit@k=Some(false) stored=Some(true) rank(rerank)=Some(25) rank(no-rerank)=Some(25)
+- **hal-06** (knowledge_update) _Is Hal's blood pressure under control?_
+  - gold: Yes, as of November 2026 it is under control (128/80) on 20 mg lisinopril.
+  - answer: 
+  - judge: 
+  - cause: `?`; hit@k=Some(true) stored=Some(true) rank(rerank)=Some(1) rank(no-rerank)=Some(1)
+- **hal-07** (temporal) _When was Hal's newest grandchild born?_
+  - gold: November 14, 2026 (Hazel).
+  - answer: 
+  - judge: 
+  - cause: `?`; hit@k=Some(false) stored=Some(true) rank(rerank)=Some(26) rank(no-rerank)=Some(26)
+- **hal-08** (temporal) _What were the dates of Hal and Carol's Nova Scotia trip?_
+  - gold: August 10 to August 20, 2026.
+  - answer: 
+  - judge: 
+  - cause: `?`; hit@k=Some(true) stored=Some(true) rank(rerank)=Some(2) rank(no-rerank)=Some(2)
+- **hal-09** (temporal) _On what date was Hal first prescribed lisinopril?_
+  - gold: March 27, 2026 (10 mg a day).
+  - answer: 
+  - judge: 
+  - cause: `?`; hit@k=Some(true) stored=Some(true) rank(rerank)=Some(1) rank(no-rerank)=Some(1)
+- **hal-10** (temporal) _Which came first: Hal buying his new car or the Nova Scotia trip?_
+  - gold: Buying the car (July 9, 2026) came before the Nova Scotia trip (August 10-20, 2026).
+  - answer: 
+  - judge: 
+  - cause: `?`; hit@k=Some(true) stored=Some(true) rank(rerank)=Some(7) rank(no-rerank)=Some(7)
+- **hal-11** (multi_hop) _Which of the tomato varieties the assistant recommended did well, and which did poorly?_
+  - gold: Sungold did very well; Brandywine did poorly because it got blight.
+  - answer: 
+  - judge: 
+  - cause: `?`; hit@k=Some(true) stored=Some(true) rank(rerank)=Some(6) rank(no-rerank)=Some(6)
+- **hal-12** (multi_hop) _Why did Hal's doctor tell him to cut down on salt?_
+  - gold: Because of his high blood pressure (152/94), for which he was put on lisinopril.
+  - answer: 
+  - judge: 
+  - cause: `?`; hit@k=Some(true) stored=Some(true) rank(rerank)=Some(2) rank(no-rerank)=Some(2)
+- **hal-13** (multi_hop) _What was the occasion for Hal and Carol's trip to Nova Scotia?_
+  - gold: Their 40th wedding anniversary.
+  - answer: 
+  - judge: 
+  - cause: `?`; hit@k=Some(true) stored=Some(true) rank(rerank)=Some(1) rank(no-rerank)=Some(1)
+- **hal-14** (preference) _How does Hal prefer to communicate about important things?_
+  - gold: By phone call rather than texting.
+  - answer: 
+  - judge: 
+  - cause: `?`; hit@k=Some(true) stored=Some(true) rank(rerank)=Some(1) rank(no-rerank)=Some(1)
+- **hal-15** (preference) _Where does Hal like to go fly fishing?_
+  - gold: On the Lamoille River.
+  - answer: 
+  - judge: 
+  - cause: `?`; hit@k=Some(true) stored=Some(true) rank(rerank)=Some(1) rank(no-rerank)=Some(1)
+- **hal-16** (assistant_experience) _What did the assistant recommend to keep the woodchuck out of Hal's garden?_
+  - gold: A hardware cloth (or welded wire) fence about 3-4 feet tall with the bottom buried about 12 inches deep and bent outward.
+  - answer: 
+  - judge: 
+  - cause: `?`; hit@k=Some(true) stored=Some(true) rank(rerank)=Some(3) rank(no-rerank)=Some(3)
+- **hal-17** (assistant_experience) _Which car did the assistant lean towards when Hal was choosing a new car?_
+  - gold: The Toyota RAV4 Hybrid (over the Honda CR-V Hybrid).
+  - answer: 
+  - judge: 
+  - cause: `?`; hit@k=Some(true) stored=Some(true) rank(rerank)=Some(1) rank(no-rerank)=Some(1)
+- **hal-18** (assistant_experience) _What tool did the assistant suggest Hal use to choose a Medicare Part D plan?_
+  - gold: The official Medicare Plan Finder on medicare.gov.
+  - answer: 
+  - judge: 
+  - cause: `?`; hit@k=Some(true) stored=Some(true) rank(rerank)=Some(1) rank(no-rerank)=Some(1)
+- **hal-19** (abstention) _What is the name of Hal's son?_
+  - gold: Not mentioned: Hal only mentioned a daughter, Rebecca; no son was ever mentioned.
+  - answer: 
+  - judge: 
+  - cause: `?`; hit@k=None stored=None rank(rerank)=None rank(no-rerank)=None
+- **hal-20** (abstention) _What brand of fly rod does Hal use?_
+  - gold: Not mentioned: Hal never said what fly rod he uses.
+  - answer: 
+  - judge: 
+  - cause: `?`; hit@k=None stored=None rank(rerank)=None rank(no-rerank)=None
+- **maya-01** (single_hop) _What is the name of Maya's dog?_
+  - gold: Biscuit.
+  - answer: 
+  - judge: 
+  - cause: `?`; hit@k=Some(true) stored=Some(true) rank(rerank)=Some(1) rank(no-rerank)=Some(1)
+- **maya-02** (single_hop) _What breed is Maya's dog?_
+  - gold: A border collie mix (two years old when adopted).
+  - answer: 
+  - judge: 
+  - cause: `?`; hit@k=Some(false) stored=Some(true) rank(rerank)=Some(50) rank(no-rerank)=Some(50)
+- **maya-03** (single_hop) _How much did Biscuit's emergency vet visit cost, and why did he need it?_
+  - gold: $1,800, because he swallowed a sock.
+  - answer: 
+  - judge: 
+  - cause: `?`; hit@k=Some(false) stored=Some(false) rank(rerank)=None rank(no-rerank)=None
+- **maya-04** (knowledge_update) _Which city does Maya live in now?_
+  - gold: Seattle (the Ballard neighborhood); she moved there from Portland in late June 2026.
+  - answer: 
+  - judge: 
+  - cause: `?`; hit@k=Some(true) stored=Some(true) rank(rerank)=Some(1) rank(no-rerank)=Some(1)
+- **maya-05** (knowledge_update) _Where does Maya currently work?_
+  - gold: Tidewater Robotics, as a senior engineer (she left Lumen Health in May 2026).
+  - answer: 
+  - judge: 
+  - cause: `?`; hit@k=Some(true) stored=Some(true) rank(rerank)=Some(4) rank(no-rerank)=Some(4)
+- **maya-06** (knowledge_update) _What are Maya's current dietary restrictions?_
+  - gold: She is pescatarian: she eats fish but no meat (she was vegetarian until mid-2026).
+  - answer: 
+  - judge: 
+  - cause: `?`; hit@k=Some(true) stored=Some(true) rank(rerank)=Some(1) rank(no-rerank)=Some(1)
+- **maya-07** (knowledge_update) _Is Maya going to run the Seattle Marathon in November 2026?_
+  - gold: No, she withdrew from it (because of an IT band injury; she deferred her entry to the 2027 race).
+  - answer: 
+  - judge: 
+  - cause: `?`; hit@k=Some(true) stored=Some(true) rank(rerank)=Some(2) rank(no-rerank)=Some(2)
+- **maya-08** (temporal) _On what date did Maya adopt her dog?_
+  - gold: February 7, 2026.
+  - answer: 
+  - judge: 
+  - cause: `?`; hit@k=Some(true) stored=Some(true) rank(rerank)=Some(2) rank(no-rerank)=Some(2)
+- **maya-09** (temporal) _When did Maya run her half marathon, and what was her finishing time?_
+  - gold: May 17, 2026 (Portland Rose Half Marathon), finishing in 2:04:31.
+  - answer: 
+  - judge: 
+  - cause: `?`; hit@k=Some(true) stored=Some(true) rank(rerank)=Some(3) rank(no-rerank)=Some(3)
+- **maya-10** (temporal) _Which happened first: Maya's sister Lena visiting her, or Maya running her half marathon?_
+  - gold: Lena's visit (mid-April 2026) happened first; the half marathon was on May 17, 2026.
+  - answer: 
+  - judge: 
+  - cause: `?`; hit@k=Some(true) stored=Some(true) rank(rerank)=Some(4) rank(no-rerank)=Some(4)
+- **maya-11** (temporal) _About how many months after adopting her dog did Maya move to Seattle?_
+  - gold: About four and a half months (adopted February 7, moved June 27, 2026); answers of roughly 4-5 months are correct.
+  - answer: 
+  - judge: 
+  - cause: `?`; hit@k=Some(false) stored=Some(true) rank(rerank)=Some(46) rank(no-rerank)=Some(46)
+- **maya-12** (multi_hop) _Why did Maya move to Seattle?_
+  - gold: Because she took a job at Tidewater Robotics, which is based in Seattle.
+  - answer: 
+  - judge: 
+  - cause: `?`; hit@k=Some(true) stored=Some(true) rank(rerank)=Some(2) rank(no-rerank)=Some(2)
+- **maya-13** (multi_hop) _Where and when is Maya's sister getting married?_
+  - gold: Lena's wedding is in Lisbon in June 2027.
+  - answer: 
+  - judge: 
+  - cause: `?`; hit@k=Some(true) stored=Some(true) rank(rerank)=Some(2) rank(no-rerank)=Some(2)
+- **maya-14** (preference) _What kind of work environment does Maya prefer?_
+  - gold: Remote or quiet spaces; she dislikes open offices because she can't focus with the noise.
+  - answer: 
+  - judge: 
+  - cause: `?`; hit@k=Some(true) stored=Some(true) rank(rerank)=Some(1) rank(no-rerank)=Some(1)
+- **maya-15** (assistant_experience) _Which training plan did the assistant recommend for Maya's first half marathon?_
+  - gold: The Hal Higdon Novice (Novice 1) 12-week half-marathon plan.
+  - answer: 
+  - judge: 
+  - cause: `?`; hit@k=Some(true) stored=Some(true) rank(rerank)=Some(5) rank(no-rerank)=Some(5)
+- **maya-16** (assistant_experience) _What base salary did the assistant suggest Maya ask for in her negotiation email?_
+  - gold: $165,000.
+  - answer: 
+  - judge: 
+  - cause: `?`; hit@k=Some(true) stored=Some(true) rank(rerank)=Some(1) rank(no-rerank)=Some(1)
+- **maya-17** (assistant_experience) _What fish recipe did the assistant suggest to Maya?_
+  - gold: Miso-glazed salmon (broiled, served with rice and bok choy).
+  - answer: 
+  - judge: 
+  - cause: `?`; hit@k=Some(true) stored=Some(true) rank(rerank)=Some(3) rank(no-rerank)=Some(3)
+- **maya-18** (abstention) _What is the name of Maya's cat?_
+  - gold: Not mentioned: Maya never mentioned having a cat (she has a dog, Biscuit).
+  - answer: 
+  - judge: 
+  - cause: `?`; hit@k=None stored=None rank(rerank)=None rank(no-rerank)=None
+- **maya-19** (abstention) _Which university did Maya graduate from?_
+  - gold: Not mentioned: Maya never said which university she attended.
+  - answer: 
+  - judge: 
+  - cause: `?`; hit@k=None stored=None rank(rerank)=None rank(no-rerank)=None
+- **priya-01** (single_hop) _What species does Priya study for her PhD?_
+  - gold: Atlantic puffins (their foraging behaviour).
+  - answer: 
+  - judge: 
+  - cause: `?`; hit@k=Some(true) stored=Some(true) rank(rerank)=Some(1) rank(no-rerank)=Some(1)
+- **priya-02** (single_hop) _What was the puffin breeding success in Priya's 2026 field season, and what caused it?_
+  - gold: 0.45 chicks per pair, low because of two big storms in late May.
+  - answer: 
+  - judge: 
+  - cause: `?`; hit@k=Some(true) stored=Some(true) rank(rerank)=Some(1) rank(no-rerank)=Some(1)
+- **priya-03** (knowledge_update) _Who is Priya's current PhD supervisor?_
+  - gold: Dr. James Whitfield (Dr. Fiona MacLeod left for the University of Tasmania).
+  - answer: 
+  - judge: 
+  - cause: `?`; hit@k=Some(true) stored=Some(true) rank(rerank)=Some(3) rank(no-rerank)=Some(3)
+- **priya-04** (knowledge_update) _What medication is Priya currently taking to prevent migraines?_
+  - gold: Topiramate (switched from propranolol in July 2026).
+  - answer: 
+  - judge: 
+  - cause: `?`; hit@k=Some(true) stored=Some(true) rank(rerank)=Some(1) rank(no-rerank)=Some(1)
+- **priya-05** (knowledge_update) _Which journal is Priya's diet-chapter paper currently under review at?_
+  - gold: Journal of Avian Biology (it was rejected by Marine Ecology Progress Series).
+  - answer: 
+  - judge: 
+  - cause: `?`; hit@k=Some(true) stored=Some(true) rank(rerank)=Some(1) rank(no-rerank)=Some(1)
+- **priya-06** (knowledge_update) _What is Priya's thesis submission deadline?_
+  - gold: June 2027 (extended from March 2027).
+  - answer: 
+  - judge: 
+  - cause: `?`; hit@k=Some(true) stored=Some(true) rank(rerank)=Some(1) rank(no-rerank)=Some(1)
+- **priya-07** (knowledge_update) _Where does Priya's girlfriend Ines live now?_
+  - gold: In Edinburgh with Priya (she moved in in September 2026).
+  - answer: 
+  - judge: 
+  - cause: `?`; hit@k=Some(true) stored=Some(true) rank(rerank)=Some(3) rank(no-rerank)=Some(3)
+- **priya-08** (temporal) _On what date was Priya's thesis committee meeting?_
+  - gold: March 3, 2026.
+  - answer: 
+  - judge: 
+  - cause: `?`; hit@k=Some(true) stored=Some(true) rank(rerank)=Some(1) rank(no-rerank)=Some(1)
+- **priya-09** (temporal) _When did Priya's 2026 fieldwork on the Isle of May start and end?_
+  - gold: From May 4 to June 15, 2026 (about six weeks).
+  - answer: 
+  - judge: 
+  - cause: `?`; hit@k=Some(true) stored=Some(true) rank(rerank)=Some(2) rank(no-rerank)=Some(2)
+- **priya-10** (temporal) _Did Ines move to Edinburgh before or after Priya first submitted her paper to Marine Ecology Progress Series?_
+  - gold: After: the paper was submitted on August 10, 2026 and Ines moved in in September 2026.
+  - answer: 
+  - judge: 
+  - cause: `?`; hit@k=Some(true) stored=Some(true) rank(rerank)=Some(3) rank(no-rerank)=Some(3)
+- **priya-11** (temporal) _Which Spanish exam did Priya pass, and when did she get the result?_
+  - gold: The DELE B1, in November 2026.
+  - answer: 
+  - judge: 
+  - cause: `?`; hit@k=Some(true) stored=Some(true) rank(rerank)=Some(1) rank(no-rerank)=Some(1)
+- **priya-12** (multi_hop) _Why is Priya learning Spanish?_
+  - gold: Because her girlfriend Ines is from Madrid and Priya wants to talk to Ines's family in Spanish.
+  - answer: 
+  - judge: 
+  - cause: `?`; hit@k=Some(true) stored=Some(true) rank(rerank)=Some(6) rank(no-rerank)=Some(6)
+- **priya-13** (multi_hop) _Where did Priya's first PhD supervisor go after leaving Edinburgh?_
+  - gold: To a professorship at the University of Tasmania (Dr. Fiona MacLeod).
+  - answer: 
+  - judge: 
+  - cause: `?`; hit@k=Some(true) stored=Some(true) rank(rerank)=Some(2) rank(no-rerank)=Some(2)
+- **priya-14** (preference) _What does Priya drink instead of coffee?_
+  - gold: Rooibos tea (she cut caffeine because of migraines).
+  - answer: 
+  - judge: 
+  - cause: `?`; hit@k=Some(true) stored=Some(true) rank(rerank)=Some(4) rank(no-rerank)=Some(4)
+- **priya-15** (preference) _What kind of activities does Priya prefer when traveling?_
+  - gold: Hiking and quiet nature; she dislikes crowded tourist spots.
+  - answer: 
+  - judge: 
+  - cause: `?`; hit@k=Some(false) stored=Some(true) rank(rerank)=Some(47) rank(no-rerank)=Some(47)
+- **priya-16** (assistant_experience) _Which R package did the assistant recommend for Priya's zero-inflated count data?_
+  - gold: glmmTMB.
+  - answer: 
+  - judge: 
+  - cause: `?`; hit@k=Some(true) stored=Some(true) rank(rerank)=Some(1) rank(no-rerank)=Some(1)
+- **priya-17** (assistant_experience) _What jacket did the assistant recommend for Priya's fieldwork?_
+  - gold: A Paramo Velez jacket.
+  - answer: 
+  - judge: 
+  - cause: `?`; hit@k=Some(true) stored=Some(true) rank(rerank)=Some(1) rank(no-rerank)=Some(1)
+- **priya-18** (assistant_experience) _Where did the assistant suggest Priya go hiking near Madrid?_
+  - gold: The Sierra de Guadarrama (Penalara trails, with Cercedilla as a base).
+  - answer: 
+  - judge: 
+  - cause: `?`; hit@k=Some(true) stored=Some(true) rank(rerank)=Some(3) rank(no-rerank)=Some(3)
+- **priya-19** (abstention) _What is the name of Priya's brother?_
+  - gold: Not mentioned: Priya never mentioned a brother.
+  - answer: 
+  - judge: 
+  - cause: `?`; hit@k=None stored=None rank(rerank)=None rank(no-rerank)=None
+- **priya-20** (abstention) _Which conference did Priya present her puffin research at in 2026?_
+  - gold: Not mentioned: no conference presentation was ever discussed.
+  - answer: 
+  - judge: 
+  - cause: `?`; hit@k=None stored=None rank(rerank)=None rank(no-rerank)=None

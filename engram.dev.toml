@@ -1,0 +1,25 @@
+# Local development config used by .claude/launch.json ("engram" server).
+data_dir = ".engram-dev"   # relative to the directory engram is started from
+
+[server]
+host = "127.0.0.1"
+port = 8888
+ui = true
+worker_interval_secs = 20
+
+[llm]
+provider = "ollama"
+model = "qwen3:30b"
+disable_thinking = true
+
+[embedding]
+provider = "local"
+model = "BAAI/bge-small-en-v1.5"
+
+[reranker]
+provider = "local"
+model = "BAAI/bge-reranker-base"            # ~1 GB; "jinaai/jina-reranker-v1-turbo-en" is faster but weaker
+
+[recall]
+rerank_top_n = 30
+rerank_weight = 0.3

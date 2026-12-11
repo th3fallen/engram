@@ -1,0 +1,144 @@
+{
+  "id": "maya",
+  "description": "Software engineer: dog adoption, job change, relocation, running, diet change.",
+  "user_name": "Maya",
+  "sessions": [
+    {
+      "id": "s1",
+      "timestamp": "2026-01-12T19:05:00Z",
+      "turns": [
+        {"role": "user", "content": "Hi! New year, new goals. I'm Maya, I'm a backend engineer at Lumen Health here in Portland, mostly writing Go services. I want to finally run a half marathon this year."},
+        {"role": "assistant", "content": "Great goal, Maya! How much are you running right now, and do you have a target race in mind?"},
+        {"role": "user", "content": "Maybe 8-10 miles a week, very casual. No race yet, probably something in May. I've never followed a real plan."},
+        {"role": "assistant", "content": "With that base I'd recommend the Hal Higdon Novice 1 half-marathon plan. It's 12 weeks, three to four runs a week, and the long run builds slowly from 4 to 10 miles. If you start mid-February you'd peak right around mid-May."},
+        {"role": "user", "content": "Okay, Hal Higdon Novice it is. Another thing: I'm vegetarian, have been since college, and I always struggle getting enough protein when I train. Ideas?"},
+        {"role": "assistant", "content": "Lentil and black bean chili, tofu scrambles, Greek yogurt with granola, tempeh stir-fries and edamame snacks are easy wins. Aim for some protein at every meal rather than one huge serving."},
+        {"role": "user", "content": "Love tempeh. Random work question: my coworker Priya keeps pushing us to rewrite our billing service in Rust. Is that crazy?"},
+        {"role": "assistant", "content": "Not crazy, but a full rewrite is risky. A common middle path is to rewrite only a hot, well-tested component and measure the gains first."},
+        {"role": "user", "content": "That's basically what I told her. Thanks, I'll check back in once training starts."}
+      ]
+    },
+    {
+      "id": "s2",
+      "timestamp": "2026-02-08T16:20:00Z",
+      "turns": [
+        {"role": "user", "content": "Big news: yesterday I adopted a dog from the Oregon Humane Society! He's a two-year-old border collie mix and his name is Biscuit."},
+        {"role": "assistant", "content": "Congratulations! Border collie mixes are smart and very energetic. How is Biscuit settling in?"},
+        {"role": "user", "content": "He's sweet but he chews everything when I leave for work. The shelter said crate training might help."},
+        {"role": "assistant", "content": "Crate training helps a lot. Make the crate cozy, feed meals in it, and start with short absences. I'd also give him a frozen Kong stuffed with peanut butter and a puzzle feeder, because border collies get destructive when they are mentally bored."},
+        {"role": "user", "content": "Ordering a Kong now. Also my sister Lena is coming to visit from Chicago in April, so Biscuit better learn manners by then."},
+        {"role": "assistant", "content": "Two months is plenty of time for basic crate manners. Short daily training sessions will also tire him out."},
+        {"role": "user", "content": "Training plan started this week too, so Biscuit can be my running buddy eventually."},
+        {"role": "assistant", "content": "Just wait until he's fully grown and checked by a vet before doing longer runs with him."}
+      ]
+    },
+    {
+      "id": "s3",
+      "timestamp": "2026-03-15T20:10:00Z",
+      "turns": [
+        {"role": "user", "content": "Training update: I ran 7 miles this morning, longest ever! But my left knee has been aching after the long runs."},
+        {"role": "assistant", "content": "Nice milestone! Where exactly is the ache: outside of the knee, under the kneecap, or inside?"},
+        {"role": "user", "content": "Kind of outside, it gets worse going downhill."},
+        {"role": "assistant", "content": "That pattern often points to IT band irritation. Foam roll the outer thigh, add hip strengthening like clamshells and side planks, and see a physical therapist if it lasts more than a couple of weeks."},
+        {"role": "user", "content": "Will do. Oh, I officially registered for the Portland Rose Half Marathon on May 17!"},
+        {"role": "assistant", "content": "Perfect timing with your plan. Do you have a goal time?"},
+        {"role": "user", "content": "Under 2:10 would make me happy. Unrelated, how do generics work with interfaces in Go 1.22? Our team is arguing about it."},
+        {"role": "assistant", "content": "You can use interfaces as type constraints, for example a Number constraint listing int and float64, and then write func Sum[T Number](xs []T) T. Constraints can also embed methods."},
+        {"role": "user", "content": "Thanks, that settles the debate."}
+      ]
+    },
+    {
+      "id": "s4",
+      "timestamp": "2026-04-20T18:45:00Z",
+      "turns": [
+        {"role": "user", "content": "Lena visited last weekend! We hiked to Multnomah Falls and Biscuit behaved great in the car."},
+        {"role": "assistant", "content": "That sounds lovely! Glad the crate training paid off."},
+        {"role": "user", "content": "Career stuff: a startup called Tidewater Robotics reached out. They build warehouse robots and want me as a senior engineer. They use Rust, which is funny given the Priya thing."},
+        {"role": "assistant", "content": "Exciting! What matters most to you in deciding?"},
+        {"role": "user", "content": "Honestly the work setup. Lumen moved us into an open office last year and I hate it, I can't focus with all the noise. I really prefer working remotely or at least from a quiet space."},
+        {"role": "assistant", "content": "Then ask Tidewater directly about their remote policy and office layout before you go further."},
+        {"role": "user", "content": "They are hybrid, 2 days in office with quiet rooms. Their offer is 150k base. Can you help me write a negotiation email?"},
+        {"role": "assistant", "content": "Sure. Here's a draft: Thank you for the offer, I'm excited about Tidewater's mission. Based on my experience leading Go backend services and the market rate for senior engineers, I'd like to ask for a base salary of $165,000. I'm confident we can find a number that works. Want me to tweak the tone?"},
+        {"role": "user", "content": "That's perfect, sending it tonight."}
+      ]
+    },
+    {
+      "id": "s5",
+      "timestamp": "2026-05-19T21:00:00Z",
+      "turns": [
+        {"role": "user", "content": "I DID IT. Finished the Portland Rose Half on Sunday in 2:04:31!"},
+        {"role": "assistant", "content": "Huge congratulations, Maya! That beats your under-2:10 goal by more than five minutes. How did the knee hold up?"},
+        {"role": "user", "content": "Knee was fine thanks to the foam rolling. And more news: Tidewater came back at 162k and I accepted! I start June 8 as a senior engineer."},
+        {"role": "assistant", "content": "What a week! Congratulations on the new role. Have you told Lumen Health yet?"},
+        {"role": "user", "content": "Gave notice yesterday. My last day at Lumen is May 29. The only catch is Tidewater is in Seattle, so I need to move."},
+        {"role": "assistant", "content": "A big change. Do you have a neighborhood in mind, ideally somewhere dog-friendly for Biscuit?"},
+        {"role": "user", "content": "Looking at Ballard and Fremont. Need a place that allows a 45-pound dog."},
+        {"role": "assistant", "content": "Both are dog-friendly. Ballard has the Golden Gardens off-leash area, which Biscuit would love."}
+      ]
+    },
+    {
+      "id": "s6",
+      "timestamp": "2026-07-02T17:30:00Z",
+      "turns": [
+        {"role": "user", "content": "We're officially Seattleites! Moved into an apartment in Ballard on June 27. Biscuit is obsessed with the dog park nearby."},
+        {"role": "assistant", "content": "Welcome to Seattle! How are the first weeks at Tidewater?"},
+        {"role": "user", "content": "Good! Learning Rust the hard way. My team lead Dmitri is super patient."},
+        {"role": "assistant", "content": "Having a patient lead makes the Rust learning curve much nicer."},
+        {"role": "user", "content": "Another change: I've started eating fish again. My doctor said my iron and B12 were low, so I'm pescatarian now. Still no meat though."},
+        {"role": "assistant", "content": "That makes sense. Fatty fish like salmon and sardines are great for B12 and omega-3s."},
+        {"role": "user", "content": "Can you suggest an easy salmon recipe? I've literally never cooked fish."},
+        {"role": "assistant", "content": "Try miso-glazed salmon: mix white miso, a little maple syrup, soy sauce and grated ginger, brush it on the fillets, and broil for 8 to 10 minutes. Serve with rice and steamed bok choy."},
+        {"role": "user", "content": "Making that this weekend!"}
+      ]
+    },
+    {
+      "id": "s7",
+      "timestamp": "2026-09-10T19:15:00Z",
+      "turns": [
+        {"role": "user", "content": "OK, I'm going for it: I signed up for the Seattle Marathon on November 29. My first full marathon!"},
+        {"role": "assistant", "content": "Amazing! That's about 11 weeks away, which is tight but doable since you've kept running through the summer. How many miles a week are you doing now?"},
+        {"role": "user", "content": "Around 25. What plan should I use?"},
+        {"role": "assistant", "content": "Given the shorter runway, I'd suggest a compressed version of the Hansons Marathon Method beginner plan: six days a week of mostly easy miles, with the long run capped at 16 miles to limit injury risk."},
+        {"role": "user", "content": "Hansons it is. Ugh, also Biscuit swallowed one of my socks last week and needed an emergency vet visit. It cost $1,800!"},
+        {"role": "assistant", "content": "Oh no, poor Biscuit! Is he okay now?"},
+        {"role": "user", "content": "He's totally fine, back to stealing socks. I'm getting pet insurance now."},
+        {"role": "assistant", "content": "Good call. Compare plans that cover accidents and foreign-body ingestion, which is common with dogs like Biscuit."}
+      ]
+    },
+    {
+      "id": "s8",
+      "timestamp": "2026-11-02T18:00:00Z",
+      "turns": [
+        {"role": "user", "content": "Bad news on the running front. My IT band flared up badly and the physical therapist told me to stop running for six weeks."},
+        {"role": "assistant", "content": "I'm sorry, Maya. What does that mean for the Seattle Marathon?"},
+        {"role": "user", "content": "I withdrew from it. They let me defer my entry to the 2027 race, so it's not wasted."},
+        {"role": "assistant", "content": "That's the smart call. Are you allowed to do any cross-training?"},
+        {"role": "user", "content": "Cycling is fine, so I bought a used Trek Domane road bike. Riding to work twice a week now."},
+        {"role": "assistant", "content": "Cycling is great for keeping your aerobic base while the IT band heals."},
+        {"role": "user", "content": "And happy news: Lena got engaged! The wedding is in Lisbon in June 2027 and I'm maid of honor."},
+        {"role": "assistant", "content": "Congratulations to Lena! Lisbon in June will be beautiful. Let me know if you want help with a maid-of-honor speech later."}
+      ]
+    }
+  ],
+  "questions": [
+    {"id": "maya-01", "category": "single_hop", "question": "What is the name of Maya's dog?", "answer": "Biscuit.", "evidence_keywords": ["Biscuit"], "evidence_sessions": ["s2"]},
+    {"id": "maya-02", "category": "single_hop", "question": "What breed is Maya's dog?", "answer": "A border collie mix (two years old when adopted).", "evidence_keywords": ["border collie"], "evidence_sessions": ["s2"]},
+    {"id": "maya-03", "category": "single_hop", "question": "How much did Biscuit's emergency vet visit cost, and why did he need it?", "answer": "$1,800, because he swallowed a sock.", "evidence_keywords": [["1,800", "1800"]], "evidence_sessions": ["s7"]},
+    {"id": "maya-04", "category": "knowledge_update", "question": "Which city does Maya live in now?", "answer": "Seattle (the Ballard neighborhood); she moved there from Portland in late June 2026.", "evidence_keywords": [["Seattle", "Ballard"]], "evidence_sessions": ["s6"]},
+    {"id": "maya-05", "category": "knowledge_update", "question": "Where does Maya currently work?", "answer": "Tidewater Robotics, as a senior engineer (she left Lumen Health in May 2026).", "evidence_keywords": ["Tidewater"], "evidence_sessions": ["s5"]},
+    {"id": "maya-06", "category": "knowledge_update", "question": "What are Maya's current dietary restrictions?", "answer": "She is pescatarian: she eats fish but no meat (she was vegetarian until mid-2026).", "evidence_keywords": [["pescatarian", "fish"]], "evidence_sessions": ["s6"]},
+    {"id": "maya-07", "category": "knowledge_update", "question": "Is Maya going to run the Seattle Marathon in November 2026?", "answer": "No, she withdrew from it (because of an IT band injury; she deferred her entry to the 2027 race).", "evidence_keywords": [["withdr", "defer"]], "evidence_sessions": ["s8"]},
+    {"id": "maya-08", "category": "temporal", "question": "On what date did Maya adopt her dog?", "answer": "February 7, 2026.", "evidence_keywords": ["Biscuit", ["adopt"]], "evidence_sessions": ["s2"]},
+    {"id": "maya-09", "category": "temporal", "question": "When did Maya run her half marathon, and what was her finishing time?", "answer": "May 17, 2026 (Portland Rose Half Marathon), finishing in 2:04:31.", "evidence_keywords": ["2:04"], "evidence_sessions": ["s5"]},
+    {"id": "maya-10", "category": "temporal", "question": "Which happened first: Maya's sister Lena visiting her, or Maya running her half marathon?", "answer": "Lena's visit (mid-April 2026) happened first; the half marathon was on May 17, 2026.", "evidence_keywords": ["Lena", ["2:04", "Rose Half", "half marathon"]], "evidence_sessions": ["s4", "s5"]},
+    {"id": "maya-11", "category": "temporal", "question": "About how many months after adopting her dog did Maya move to Seattle?", "answer": "About four and a half months (adopted February 7, moved June 27, 2026); answers of roughly 4-5 months are correct.", "evidence_keywords": [["adopt"], ["Ballard", "moved"]], "evidence_sessions": ["s2", "s6"]},
+    {"id": "maya-12", "category": "multi_hop", "question": "Why did Maya move to Seattle?", "answer": "Because she took a job at Tidewater Robotics, which is based in Seattle.", "evidence_keywords": ["Tidewater", "Seattle"], "evidence_sessions": ["s5", "s6"]},
+    {"id": "maya-13", "category": "multi_hop", "question": "Where and when is Maya's sister getting married?", "answer": "Lena's wedding is in Lisbon in June 2027.", "evidence_keywords": ["Lisbon"], "evidence_sessions": ["s8"]},
+    {"id": "maya-14", "category": "preference", "question": "What kind of work environment does Maya prefer?", "answer": "Remote or quiet spaces; she dislikes open offices because she can't focus with the noise.", "evidence_keywords": [["open office", "open-plan", "remote", "quiet"]], "evidence_sessions": ["s4"]},
+    {"id": "maya-15", "category": "assistant_experience", "question": "Which training plan did the assistant recommend for Maya's first half marathon?", "answer": "The Hal Higdon Novice (Novice 1) 12-week half-marathon plan.", "evidence_keywords": ["Higdon"], "evidence_sessions": ["s1"]},
+    {"id": "maya-16", "category": "assistant_experience", "question": "What base salary did the assistant suggest Maya ask for in her negotiation email?", "answer": "$165,000.", "evidence_keywords": [["165"]], "evidence_sessions": ["s4"]},
+    {"id": "maya-17", "category": "assistant_experience", "question": "What fish recipe did the assistant suggest to Maya?", "answer": "Miso-glazed salmon (broiled, served with rice and bok choy).", "evidence_keywords": ["miso"], "evidence_sessions": ["s6"]},
+    {"id": "maya-18", "category": "abstention", "question": "What is the name of Maya's cat?", "answer": "Not mentioned: Maya never mentioned having a cat (she has a dog, Biscuit).", "evidence_keywords": []},
+    {"id": "maya-19", "category": "abstention", "question": "Which university did Maya graduate from?", "answer": "Not mentioned: Maya never said which university she attended.", "evidence_keywords": []}
+  ]
+}

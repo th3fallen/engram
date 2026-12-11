@@ -1,0 +1,54 @@
+# engram configuration. Copy to ./engram.toml or ~/.engram/engram.toml.
+# Every key is optional; ENGRAM_* environment variables override it (see crates/engram-types/src/config.rs).
+
+# data_dir = "C:/Users/you/.engram"
+
+[server]
+host = "127.0.0.1"
+port = 8888
+# api_key = "change-me"          # require Authorization: Bearer <key>
+ui = true
+worker_interval_secs = 20        # consolidation + mental-model refresh tick (0 = off)
+default_bank = "default"         # bank used by the mem0-compatible routes
+
+[llm]
+# Fully local via Ollama:
+provider = "ollama"
+model = "qwen3:30b"          # measured best (see Evaluation)
+disable_thinking = true
+# Hosted examples:
+# provider = "openai"     ; model = "gpt-5-mini"          # OPENAI_API_KEY
+# provider = "anthropic"  ; model = "claude-haiku-5-5"    # ANTHROPIC_API_KEY
+# provider = "groq"       ; model = "llama-3.3-70b-versatile"
+temperature = 0.1
+concurrency = 4
+
+[embedding]
+provider = "local"                   # in-process ONNX (fastembed), downloaded on first use
+model = "BAAI/bge-small-en-v1.5"     # 384-dim
+# provider = "ollama" ; model = "nomic-embed-text"
+# provider = "openai" ; model = "text-embedding-3-small"
+
+[reranker]
+provider = "local"                          # in-process cross-encoder
+model = "BAAI/bge-reranker-base"            # ~1 GB; "jinaai/jina-reranker-v1-turbo-en" is faster but weaker
+# provider = "none"
+
+[retain]
+mode = "append"        # "append" (mem0 v2: ADD-only + dedup) or "reconcile" (ADD/UPDATE/DELETE via LLM)
+
+[recall]
+rerank_top_n = 30      # fused candidates sent to the reranker
+rerank_weight = 0.3    # reranker vs. fusion score blend (1.0 = reranker only)
+default_top_k = 20
+default_max_tokens = 4096
+
+[consolidation]
+enabled = true
+
+[mental_models]
+auto_refresh = true
+
+[redaction]
+mode = "redact"        # off | redact | block
+pii = false            # also redact emails, phones, card numbers, SSNs, IBANs, IPs

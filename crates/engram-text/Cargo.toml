@@ -1,0 +1,12 @@
+[package]
+name = "engram-text"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Text utilities for engram: secret/PII redaction, time-expression parsing, LLM JSON extraction, chunking"
+
+[dependencies]
+engram-types.workspace = true
+serde_json.workspace = true
+chrono.workspace = true
+regex.workspace = true

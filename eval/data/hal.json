@@ -1,0 +1,138 @@
+{
+  "id": "hal",
+  "description": "Retired teacher: garden, health/medication, car purchase, travel, grandchildren, volunteering.",
+  "user_name": "Hal",
+  "sessions": [
+    {
+      "id": "h1",
+      "timestamp": "2026-03-02T15:00:00Z",
+      "turns": [
+        {"role": "user", "content": "Hello there. My name is Hal Becker. I taught high school chemistry for 34 years and retired two years ago. I live in Burlington, Vermont with my wife Carol."},
+        {"role": "assistant", "content": "Nice to meet you, Hal! What can I help you with today?"},
+        {"role": "user", "content": "I want to grow a proper vegetable garden this year. Tomatoes mostly. Our season is short up here. What varieties should I try?"},
+        {"role": "assistant", "content": "For a short Vermont season I'd recommend Sungold, a very early and productive cherry tomato, and Brandywine if you want a big heirloom slicer. Start the seeds indoors around April 1 and transplant after the last frost, usually late May in Burlington."},
+        {"role": "user", "content": "Sungold and Brandywine, got it. My grandkids Owen and Mia will love the little cherry tomatoes. Owen is 6 and Mia is 3."},
+        {"role": "assistant", "content": "Cherry tomatoes straight off the vine are a big hit with kids. Do they live nearby?"},
+        {"role": "user", "content": "No, they're in Boston with my daughter Rebecca and her husband. We drive down every couple of months."},
+        {"role": "assistant", "content": "That's a pleasant drive. Maybe they can help with the harvest in late summer."}
+      ]
+    },
+    {
+      "id": "h2",
+      "timestamp": "2026-03-28T13:20:00Z",
+      "turns": [
+        {"role": "user", "content": "Saw my doctor yesterday. My blood pressure was 152 over 94, so she put me on lisinopril, 10 milligrams a day."},
+        {"role": "assistant", "content": "Lisinopril is a common and well-tolerated blood pressure medication. Did she suggest any diet changes?"},
+        {"role": "user", "content": "Cut down on salt. Which is hard, I love a salty pickle."},
+        {"role": "assistant", "content": "You could try low-sodium pickles or quick refrigerator pickles where you control the salt. Herbs, lemon and vinegar help food taste good with less salt."},
+        {"role": "user", "content": "I'll try. At least fly fishing season is coming. Nothing beats a morning on the Lamoille River."},
+        {"role": "assistant", "content": "That sounds peaceful, and good exercise for your blood pressure too."},
+        {"role": "user", "content": "One request: I'm not a texting person. When something matters I'd rather pick up the phone and call. My daughter keeps sending me texts with emojis I don't understand."},
+        {"role": "assistant", "content": "Understood, you prefer phone calls over texting. If you like, I can explain common emojis sometime."},
+        {"role": "user", "content": "Ha, maybe another day."}
+      ]
+    },
+    {
+      "id": "h3",
+      "timestamp": "2026-05-10T18:00:00Z",
+      "turns": [
+        {"role": "user", "content": "Planted the garden last weekend. The seedlings looked great. But a woodchuck already ate half my lettuce!"},
+        {"role": "assistant", "content": "Woodchucks are persistent diggers and climbers. The most reliable fix is a fence of hardware cloth or welded wire about 3 to 4 feet tall, with the bottom buried about 12 inches deep and bent outward so it can't dig under."},
+        {"role": "user", "content": "Buried 12 inches, okay, I'll get the hardware cloth at the hardware store on Monday."},
+        {"role": "assistant", "content": "Also leave the top foot of the fence loose and floppy, so it can't climb over easily."},
+        {"role": "user", "content": "Smart. Carol and I are also planning a trip to Nova Scotia in August. Our 40th anniversary."},
+        {"role": "assistant", "content": "Congratulations on 40 years! The Cabot Trail on Cape Breton is spectacular in August."},
+        {"role": "user", "content": "That's exactly what Carol wants to see."}
+      ]
+    },
+    {
+      "id": "h4",
+      "timestamp": "2026-06-22T16:30:00Z",
+      "turns": [
+        {"role": "user", "content": "Car trouble. My 2011 Subaru Outback's transmission is slipping and the mechanic says it's not worth fixing at 210,000 miles."},
+        {"role": "assistant", "content": "Sorry to hear it. What matters most in the next car: winter driving, fuel economy, price?"},
+        {"role": "user", "content": "All-wheel drive for Vermont winters, decent mileage, and room for fishing gear."},
+        {"role": "assistant", "content": "Two strong options are the Toyota RAV4 Hybrid and the Honda CR-V Hybrid. Both have all-wheel drive and get around 38-40 mpg. The RAV4 Hybrid has a slightly better track record for reliability and a bit more cargo flexibility for fishing gear, so I'd lean RAV4."},
+        {"role": "user", "content": "I'll test drive both. Oh, and wonderful news: Rebecca is pregnant again! The baby is due in November."},
+        {"role": "assistant", "content": "Congratulations, Hal! A third grandchild, how exciting."},
+        {"role": "user", "content": "Carol is already knitting."}
+      ]
+    },
+    {
+      "id": "h5",
+      "timestamp": "2026-07-15T14:10:00Z",
+      "turns": [
+        {"role": "user", "content": "I bought a new car last Thursday: a 2026 Toyota RAV4 Hybrid, blue. Drives like a dream."},
+        {"role": "assistant", "content": "Congratulations! What happened to the Subaru?"},
+        {"role": "user", "content": "Sold it to my neighbor Gary for $3,500. He wants to fix the transmission himself."},
+        {"role": "assistant", "content": "A good outcome for both of you."},
+        {"role": "user", "content": "Health stuff: my blood pressure was still high at the follow-up, so the doctor doubled the lisinopril to 20 milligrams."},
+        {"role": "assistant", "content": "That's a common adjustment. Keep tracking your readings at home so she can see how the higher dose works."},
+        {"role": "user", "content": "I bought a cuff for home. Garden update: tomatoes are flowering, the fence is working, no woodchuck."},
+        {"role": "assistant", "content": "The buried hardware cloth did its job!"}
+      ]
+    },
+    {
+      "id": "h6",
+      "timestamp": "2026-08-28T19:45:00Z",
+      "turns": [
+        {"role": "user", "content": "We're back from Nova Scotia. We were there from August 10 to August 20. Drove the whole Cabot Trail and stopped at Peggy's Cove."},
+        {"role": "assistant", "content": "Welcome back! How was the anniversary trip?"},
+        {"role": "user", "content": "Wonderful. Carol ate lobster every single day. I had lots of seafood too but kept the salt down, my doctor would be proud."},
+        {"role": "assistant", "content": "Sounds like a perfect balance. How did the garden survive while you were away?"},
+        {"role": "user", "content": "The Sungolds were the star, we're drowning in them. The Brandywines got hit by blight while we were gone, lost most of them."},
+        {"role": "assistant", "content": "Brandywine is prone to blight in humid summers. Next year try spacing plants farther apart, mulching and pruning the lower leaves, or a more resistant heirloom like Cherokee Purple."},
+        {"role": "user", "content": "Noted for next year."}
+      ]
+    },
+    {
+      "id": "h7",
+      "timestamp": "2026-10-12T15:30:00Z",
+      "turns": [
+        {"role": "user", "content": "Medicare open enrollment starts this week. I need to pick a Part D drug plan and the options make my head spin."},
+        {"role": "assistant", "content": "The best tool is the official Medicare Plan Finder on medicare.gov. Enter your exact drugs, lisinopril 20 mg in your case, and your pharmacy, and it ranks the plans by your total yearly cost, not just the premium."},
+        {"role": "user", "content": "I'll sit down with Carol and do it this weekend."},
+        {"role": "assistant", "content": "Good idea. Check that your pharmacy is in-network for the plan you pick."},
+        {"role": "user", "content": "Something nice: last Tuesday I started volunteering as a chemistry tutor at the Fletcher Free Library here in Burlington. Tuesday afternoons, high school kids."},
+        {"role": "assistant", "content": "That's wonderful, Hal. They're lucky to have a 34-year chemistry teacher helping them."},
+        {"role": "user", "content": "Feels good to be useful. Fishing season is winding down too."}
+      ]
+    },
+    {
+      "id": "h8",
+      "timestamp": "2026-11-21T17:00:00Z",
+      "turns": [
+        {"role": "user", "content": "I'm a grandpa again! Rebecca had a baby girl last Saturday, November 14. Her name is Hazel."},
+        {"role": "assistant", "content": "Congratulations, Hal! Welcome to the world, Hazel. How are Rebecca and the baby doing?"},
+        {"role": "user", "content": "Both healthy. Owen is a proud big brother, Mia is not so sure yet."},
+        {"role": "assistant", "content": "That's very typical for a three-year-old. She'll warm up."},
+        {"role": "user", "content": "We're driving to Boston for Thanksgiving to meet Hazel. First long trip in the RAV4 in winter-ish weather."},
+        {"role": "assistant", "content": "Check the tire pressure and wiper fluid before you go. The all-wheel drive will handle the early snow fine."},
+        {"role": "user", "content": "Also good news: my blood pressure is finally under control, 128 over 80 at the last check."},
+        {"role": "assistant", "content": "Excellent, the higher dose and less salt are clearly working."}
+      ]
+    }
+  ],
+  "questions": [
+    {"id": "hal-01", "category": "single_hop", "question": "What subject did Hal teach before he retired?", "answer": "High school chemistry (for 34 years).", "evidence_keywords": ["chemistry"], "evidence_sessions": ["h1"]},
+    {"id": "hal-02", "category": "single_hop", "question": "Who did Hal sell his old car to, and for how much?", "answer": "To his neighbor Gary, for $3,500.", "evidence_keywords": [["3,500", "3500"]], "evidence_sessions": ["h5"]},
+    {"id": "hal-03", "category": "knowledge_update", "question": "What car does Hal drive now?", "answer": "A blue 2026 Toyota RAV4 Hybrid (he sold his 2011 Subaru Outback).", "evidence_keywords": ["RAV4", ["bought", "purchased"]], "evidence_sessions": ["h5"]},
+    {"id": "hal-04", "category": "knowledge_update", "question": "What dose of lisinopril is Hal currently taking?", "answer": "20 mg a day (increased from 10 mg in July 2026).", "evidence_keywords": [["20 mg", "20mg", "20 milligrams"]], "evidence_sessions": ["h5"]},
+    {"id": "hal-05", "category": "knowledge_update", "question": "How many grandchildren does Hal have?", "answer": "Three: Owen, Mia and Hazel (born November 14, 2026).", "evidence_keywords": ["Hazel"], "evidence_sessions": ["h1", "h8"]},
+    {"id": "hal-06", "category": "knowledge_update", "question": "Is Hal's blood pressure under control?", "answer": "Yes, as of November 2026 it is under control (128/80) on 20 mg lisinopril.", "evidence_keywords": [["128", "under control"]], "evidence_sessions": ["h8"]},
+    {"id": "hal-07", "category": "temporal", "question": "When was Hal's newest grandchild born?", "answer": "November 14, 2026 (Hazel).", "evidence_keywords": ["Hazel"], "evidence_sessions": ["h8"]},
+    {"id": "hal-08", "category": "temporal", "question": "What were the dates of Hal and Carol's Nova Scotia trip?", "answer": "August 10 to August 20, 2026.", "evidence_keywords": ["Nova Scotia", ["August 10", "2026-08-10", "Aug 10"]], "evidence_sessions": ["h6"]},
+    {"id": "hal-09", "category": "temporal", "question": "On what date was Hal first prescribed lisinopril?", "answer": "March 27, 2026 (10 mg a day).", "evidence_keywords": ["lisinopril", ["10 mg", "10 milligrams", "10mg"]], "evidence_sessions": ["h2"]},
+    {"id": "hal-10", "category": "temporal", "question": "Which came first: Hal buying his new car or the Nova Scotia trip?", "answer": "Buying the car (July 9, 2026) came before the Nova Scotia trip (August 10-20, 2026).", "evidence_keywords": ["RAV4", "Nova Scotia"], "evidence_sessions": ["h5", "h6"]},
+    {"id": "hal-11", "category": "multi_hop", "question": "Which of the tomato varieties the assistant recommended did well, and which did poorly?", "answer": "Sungold did very well; Brandywine did poorly because it got blight.", "evidence_keywords": ["Sungold", "blight"], "evidence_sessions": ["h1", "h6"]},
+    {"id": "hal-12", "category": "multi_hop", "question": "Why did Hal's doctor tell him to cut down on salt?", "answer": "Because of his high blood pressure (152/94), for which he was put on lisinopril.", "evidence_keywords": ["salt", ["blood pressure", "lisinopril"]], "evidence_sessions": ["h2"]},
+    {"id": "hal-13", "category": "multi_hop", "question": "What was the occasion for Hal and Carol's trip to Nova Scotia?", "answer": "Their 40th wedding anniversary.", "evidence_keywords": ["anniversary"], "evidence_sessions": ["h3"]},
+    {"id": "hal-14", "category": "preference", "question": "How does Hal prefer to communicate about important things?", "answer": "By phone call rather than texting.", "evidence_keywords": [["call", "phone"]], "evidence_sessions": ["h2"]},
+    {"id": "hal-15", "category": "preference", "question": "Where does Hal like to go fly fishing?", "answer": "On the Lamoille River.", "evidence_keywords": ["Lamoille"], "evidence_sessions": ["h2"]},
+    {"id": "hal-16", "category": "assistant_experience", "question": "What did the assistant recommend to keep the woodchuck out of Hal's garden?", "answer": "A hardware cloth (or welded wire) fence about 3-4 feet tall with the bottom buried about 12 inches deep and bent outward.", "evidence_keywords": ["hardware cloth"], "evidence_sessions": ["h3"]},
+    {"id": "hal-17", "category": "assistant_experience", "question": "Which car did the assistant lean towards when Hal was choosing a new car?", "answer": "The Toyota RAV4 Hybrid (over the Honda CR-V Hybrid).", "evidence_keywords": ["RAV4", ["CR-V", "lean", "recommend"]], "evidence_sessions": ["h4"]},
+    {"id": "hal-18", "category": "assistant_experience", "question": "What tool did the assistant suggest Hal use to choose a Medicare Part D plan?", "answer": "The official Medicare Plan Finder on medicare.gov.", "evidence_keywords": ["Plan Finder"], "evidence_sessions": ["h7"]},
+    {"id": "hal-19", "category": "abstention", "question": "What is the name of Hal's son?", "answer": "Not mentioned: Hal only mentioned a daughter, Rebecca; no son was ever mentioned.", "evidence_keywords": []},
+    {"id": "hal-20", "category": "abstention", "question": "What brand of fly rod does Hal use?", "answer": "Not mentioned: Hal never said what fly rod he uses.", "evidence_keywords": []}
+  ]
+}

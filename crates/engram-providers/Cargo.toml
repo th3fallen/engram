@@ -1,0 +1,26 @@
+[package]
+name = "engram-providers"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "LLM, embedding and reranker providers for engram"
+
+[dependencies]
+engram-types.workspace = true
+async-trait.workspace = true
+tokio.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+reqwest.workspace = true
+tracing.workspace = true
+futures.workspace = true
+fastembed = { version = "7.8.2", optional = true, default-features = false, features = ["onnx", "ort-download-binaries-native-tls", "hf-hub-native-tls", "onig"] }
+
+[features]
+default = ["local"]
+# In-process ONNX embeddings / reranking via fastembed (downloads ONNX Runtime at build time).
+local = ["dep:fastembed"]
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["full", "test-util"] }
+wiremock = "0.6.5"

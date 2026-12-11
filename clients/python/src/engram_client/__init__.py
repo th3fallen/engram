@@ -1,0 +1,98 @@
+"""Python client for engram, a self-hosted agent-memory server (mem0 + Hindsight compatible).
+
+>>> from engram_client import Engram
+>>> client = Engram("http://127.0.0.1:8888")
+>>> client.retain("default", "Alice joined Acme as CTO last Monday.")
+>>> client.recall("default", "Who leads engineering at Acme?").memories
+"""
+
+from .client import DEFAULT_BASE_URL, AsyncEngram, Engram, __version__
+from .errors import (
+    AuthError,
+    BlockedError,
+    ConflictError,
+    EngramConnectionError,
+    EngramError,
+    EngramTimeoutError,
+    InvalidRequestError,
+    NotFoundError,
+    ServerError,
+    UpstreamError,
+)
+from .types import (
+    BackgroundReport,
+    Bank,
+    BankStats,
+    BankWithStats,
+    ConsolidationReport,
+    Disposition,
+    Document,
+    DocumentDetail,
+    Entity,
+    EntityDetail,
+    EntityGraph,
+    Evidence,
+    GraphEdge,
+    GraphNode,
+    HistoryEvent,
+    Memory,
+    MemoryFilter,
+    MemoryList,
+    MentalModel,
+    RecallHit,
+    RecallResponse,
+    RedactionHit,
+    ReflectResponse,
+    RelatedEntity,
+    RetainedMemory,
+    RetainResponse,
+    StrategyHit,
+    TimeRange,
+)
+
+__all__ = [
+    "__version__",
+    "DEFAULT_BASE_URL",
+    "Engram",
+    "AsyncEngram",
+    # errors
+    "EngramError",
+    "InvalidRequestError",
+    "AuthError",
+    "NotFoundError",
+    "ConflictError",
+    "BlockedError",
+    "UpstreamError",
+    "ServerError",
+    "EngramConnectionError",
+    "EngramTimeoutError",
+    # types
+    "BackgroundReport",
+    "Bank",
+    "BankStats",
+    "BankWithStats",
+    "ConsolidationReport",
+    "Disposition",
+    "Document",
+    "DocumentDetail",
+    "Entity",
+    "EntityDetail",
+    "EntityGraph",
+    "Evidence",
+    "GraphEdge",
+    "GraphNode",
+    "HistoryEvent",
+    "Memory",
+    "MemoryFilter",
+    "MemoryList",
+    "MentalModel",
+    "RecallHit",
+    "RecallResponse",
+    "RedactionHit",
+    "ReflectResponse",
+    "RelatedEntity",
+    "RetainedMemory",
+    "RetainResponse",
+    "StrategyHit",
+    "TimeRange",
+]
