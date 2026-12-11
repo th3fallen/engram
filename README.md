@@ -39,17 +39,22 @@ engram <command>  →  the same engine from the command line (embedded, or --url
 | SDKs: Rust, Python (+ mem0 drop-in, OpenAI/Anthropic wrappers), TypeScript | ✅ | ✅ | ✅ |
 | Runs as one binary with embedded storage and local models | ✅ | – | – |
 
-## Quick start (Windows / macOS / Linux)
+## Quick start (macOS / Linux / Windows)
 
-You need an LLM; the commands below use [Ollama](https://ollama.com) locally. Download a prebuilt
-`engram` binary for Linux (x64, arm64; glibc 2.38+, e.g. Ubuntu 24.04), macOS (Apple silicon) or Windows from the
-[releases page](https://github.com/th3fallen/engram/releases), or build it with Rust 1.85+ (on
-Windows, the MSVC build tools):
+You need an LLM; the commands below use [Ollama](https://ollama.com) locally. Prebuilt `engram`
+binaries for macOS (Apple silicon), Linux (x64, arm64; glibc 2.38+, e.g. Ubuntu 24.04) and Windows
+are on the [releases page](https://github.com/th3fallen/engram/releases):
 
-```powershell
+```sh
 ollama pull qwen3:8b
-cargo build --release -p engram-cli
+
+# macOS (Apple silicon); for Linux use x86_64-unknown-linux-gnu or aarch64-unknown-linux-gnu
+curl -fsSL https://github.com/th3fallen/engram/releases/download/v0.1.0/engram-v0.1.0-aarch64-apple-darwin.tar.gz | tar xz
+sudo mv engram-v0.1.0-aarch64-apple-darwin/engram /usr/local/bin/
 ```
+
+Or build from source with Rust 1.85+ (`cargo build --release -p engram-cli`; the binary is
+`target/release/engram`).
 
 Create `engram.toml` (or run `engram init --provider ollama --model qwen3:8b`):
 
@@ -67,8 +72,8 @@ provider = "local"          # BAAI/bge-reranker-base, downloaded on first use (~
 
 Then:
 
-```powershell
-.\target\release\engram.exe serve
+```sh
+engram serve
 ```
 
 Open http://127.0.0.1:8888 for the web UI. See [engram.example.toml](engram.example.toml) for every option;
@@ -76,7 +81,7 @@ any option can also be set with `ENGRAM_*` environment variables (e.g. `ENGRAM_L
 
 ### CLI
 
-```powershell
+```sh
 engram retain demo "I started at Northwind Labs last Monday. My manager is Priya Raman." --timestamp 2026-11-20
 engram recall demo "Who is my manager?"
 engram reflect demo "What should I prepare for my first 1:1?"
@@ -90,11 +95,11 @@ Every command supports `--json`. Run `engram <command> --help` for all flags.
 
 ### Use it from Claude Code / Cursor (MCP)
 
-```powershell
+```sh
 # HTTP (server running); tools are bound to the bank in the path
 claude mcp add --transport http engram http://127.0.0.1:8888/mcp/default
 # or stdio, no server needed
-claude mcp add engram -- C:\path\to\engram.exe mcp --bank default
+claude mcp add engram -- "$(command -v engram)" mcp --bank default
 ```
 
 Tools: `retain`, `recall`, `reflect`, `list_memories`, `delete_memory`.
@@ -190,18 +195,18 @@ Run it yourself: `cargo build --release -p engram-eval`, then `bash eval/run_all
 
 ## Development
 
-```powershell
+```sh
 cargo test --workspace                       # unit + integration tests, fully offline (mock LLM, hash embedder)
-$env:ENGRAM_LIVE_TESTS=1; cargo test -p engram-providers -- --nocapture   # live tests against Ollama + local models
-cd clients/python; .venv\Scripts\python -m pytest
-cd clients/typescript; npm test
+ENGRAM_LIVE_TESTS=1 cargo test -p engram-providers -- --nocapture   # live tests against Ollama + local models
+(cd clients/python && python3 -m venv .venv && .venv/bin/pip install -e '.[dev]' && .venv/bin/pytest)
+(cd clients/typescript && npm ci && npm test)
 ```
 
 Working on the web UI (`crates/engram-server/ui`): start the server with `ENGRAM_UI_DIR` pointing at that folder
 and it serves the files from disk, so edits show up on reload without a rebuild (release builds embed them):
 
-```powershell
-$env:ENGRAM_UI_DIR = "crates/engram-server/ui"; cargo run -p engram-cli -- serve
+```sh
+ENGRAM_UI_DIR=crates/engram-server/ui cargo run -p engram-cli -- serve
 ```
 
 ## License
