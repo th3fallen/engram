@@ -159,6 +159,10 @@ questions in seven categories, scored by an LLM judge (qwen3:30b). Numbers below
 but misses more details. Retain takes about 3 s per session, and recall about 0.2–0.5 s with the
 default reranker.
 
+**Public benchmark:** `python eval/benchmarks/locomo.py` downloads [LoCoMo](https://github.com/snap-research/locomo)
+(CC BY-NC 4.0, not redistributed here) and converts a seeded subset (by default 2 conversations,
+40 questions each, categories 1–4) for `engram-eval --data eval/benchmarks/locomo`.
+
 Reranker sweep (retrieval only; 71 answerable questions; hit@3 = evidence in the top 3 results):
 
 | Reranker | Weight | hit@3 | hit@10 | MRR | Recall p50 |

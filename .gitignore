@@ -28,3 +28,7 @@ __pycache__/
 .claude/settings.local.json
 .env
 .env.*
+
+# LoCoMo (CC BY-NC 4.0): downloaded and converted on demand by eval/benchmarks/locomo.py
+eval/benchmarks/.cache/
+eval/benchmarks/locomo/

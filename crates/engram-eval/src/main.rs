@@ -521,7 +521,7 @@ async fn ingest_scenario(engine: &Engine, s: &Scenario, bank: &str) -> Result<Ve
             .iter()
             .map(|t| {
                 let mut m = if t.role == "user" { ChatMessage::user(&t.content) } else { ChatMessage::assistant(&t.content) };
-                m.name = Some(if t.role == "user" { s.user_name.clone() } else { "Assistant".into() });
+                m.name = Some(t.name.clone().unwrap_or_else(|| if t.role == "user" { s.user_name.clone() } else { "Assistant".into() }));
                 m
             })
             .collect();
@@ -529,7 +529,7 @@ async fn ingest_scenario(engine: &Engine, s: &Scenario, bank: &str) -> Result<Ve
             messages: Some(messages),
             timestamp: Some(sess.timestamp),
             document_id: Some(format!("{}-{}", s.id, sess.id)),
-            context: Some(format!("chat session between {} and their AI assistant", s.user_name)),
+            context: Some(s.session_context.clone().unwrap_or_else(|| format!("chat session between {} and their AI assistant", s.user_name))),
             ..Default::default()
         };
         let t = Instant::now();

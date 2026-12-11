@@ -6,10 +6,12 @@ use anyhow::{Context, Result, bail};
 use chrono::{DateTime, Duration, Utc};
 use serde::{Deserialize, Serialize};
 
-pub const CATEGORIES: [&str; 7] = [
+pub const CATEGORIES: [&str; 8] = [
     "single_hop",
     "multi_hop",
     "temporal",
+    // Needs world knowledge or inference on top of the memories (LoCoMo category 3).
+    "open_domain",
     "knowledge_update",
     "preference",
     "assistant_experience",
@@ -29,6 +31,10 @@ pub struct Scenario {
     /// "Now" for answering; default = last session + 1 day.
     #[serde(default)]
     pub reference_time: Option<DateTime<Utc>>,
+    /// Retain `context` for every session; default "chat session between <user> and their AI
+    /// assistant". Set it for transcripts between two people.
+    #[serde(default)]
+    pub session_context: Option<String>,
     pub sessions: Vec<Session>,
     pub questions: Vec<Question>,
 }
@@ -44,6 +50,10 @@ pub struct Session {
 pub struct Turn {
     pub role: String,
     pub content: String,
+    /// Speaker shown in the transcript; default the scenario's user name for "user" turns and
+    /// "Assistant" otherwise.
+    #[serde(default)]
+    pub name: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
