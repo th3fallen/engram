@@ -41,8 +41,10 @@ engram <command>  →  the same engine from the command line (embedded, or --url
 
 ## Quick start (Windows / macOS / Linux)
 
-Requirements: Rust 1.85+ (on Windows, the MSVC build tools), and an LLM. The commands below use
-[Ollama](https://ollama.com) locally.
+You need an LLM; the commands below use [Ollama](https://ollama.com) locally. Download a prebuilt
+`engram` binary for Linux (x64, arm64), macOS (Apple silicon) or Windows from the
+[releases page](https://github.com/th3fallen/engram/releases), or build it with Rust 1.85+ (on
+Windows, the MSVC build tools):
 
 ```powershell
 ollama pull qwen3:8b
