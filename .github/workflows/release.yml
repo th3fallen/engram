@@ -23,10 +23,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # Ubuntu 22.04 keeps the glibc requirement low (2.35) for older distributions.
-          - { os: ubuntu-22.04, target: x86_64-unknown-linux-gnu, archive: tar.gz }
-          - { os: ubuntu-22.04-arm, target: aarch64-unknown-linux-gnu, archive: tar.gz }
-          - { os: macos-14, target: aarch64-apple-darwin, archive: tar.gz }
+          # The prebuilt ONNX Runtime static library needs glibc 2.38+, so Linux builds use
+          # Ubuntu 24.04 (glibc 2.39); the binaries run on distributions from 2024 on.
+          - { os: ubuntu-24.04, target: x86_64-unknown-linux-gnu, archive: tar.gz }
+          - { os: ubuntu-24.04-arm, target: aarch64-unknown-linux-gnu, archive: tar.gz }
+          - { os: macos-latest, target: aarch64-apple-darwin, archive: tar.gz }
           - { os: windows-latest, target: x86_64-pc-windows-msvc, archive: zip }
     steps:
       - uses: actions/checkout@v5
