@@ -197,3 +197,53 @@ async fn banks_are_isolated() {
     assert!(r.results.iter().all(|h| h.memory.bank_id == "two"));
     assert!(matches!(e.consolidate("nope").await, Err(Error::NotFound(_))));
 }
+
+#[tokio::test]
+async fn reprocess_document_reextracts_with_original_scope_and_time() {
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    let calls = Arc::new(AtomicUsize::new(0));
+    let c = calls.clone();
+    let llm = mock(vec![Box::new(move |req: &LlmRequest| {
+        if task(req) != "TASK: extract_facts" {
+            return None;
+        }
+        // First extraction misses a detail; the "improved" second one gets both facts.
+        Some(if c.fetch_add(1, Ordering::SeqCst) == 0 {
+            facts_json(&[fact("Sam bought a bike.", "world", None, &[], &[])])
+        } else {
+            facts_json(&[
+                fact("Sam bought a used Cannondale road bike for $900.", "world", None, &[("Cannondale", "organization")], &[]),
+                fact("Sam prefers messages over phone calls.", "world", None, &[], &[]),
+            ])
+        })
+    })]);
+    let e = engine(llm);
+    let mut req = content("Sam: got a used Cannondale road bike for $900! Also, text me, no calls please.");
+    req.document_id = Some("chat-1".into());
+    req.user_id = Some("sam".into());
+    req.tags = vec!["chat".into()];
+    req.timestamp = Some(ts(2026, 3, 9));
+    e.retain("b", req).await.unwrap();
+
+    let r = e.reprocess_document("b", "chat-1").await.unwrap();
+    assert_eq!(r.memories.len(), 2);
+    let d = e.get_document("b", "chat-1").await.unwrap();
+    assert_eq!(d.memories.len(), 2, "old memories are replaced");
+    assert!(d.document.content.contains("Cannondale"));
+    for m in &d.memories {
+        assert_eq!(m.user_id.as_deref(), Some("sam"));
+        assert_eq!(m.tags, vec!["chat".to_string()]);
+        assert_eq!(m.mentioned_at, ts(2026, 3, 9));
+    }
+    assert!(matches!(e.reprocess_document("b", "nope").await, Err(Error::NotFound(_))));
+}
+
+#[tokio::test]
+async fn reprocess_refuses_verbatim_documents() {
+    let e = engine(mock(vec![]));
+    let mut req = content("Keep this exact note.");
+    req.document_id = Some("note".into());
+    req.infer = Some(false);
+    e.retain("b", req).await.unwrap();
+    assert!(matches!(e.reprocess_document("b", "note").await, Err(Error::Invalid(_))));
+}

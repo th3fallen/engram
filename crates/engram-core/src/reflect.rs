@@ -62,6 +62,11 @@ impl Engine {
         let mut fallback: Option<String> = None;
 
         let mut force_answer = false;
+        // Answers the loop turned into a follow-up search because the model said part of the
+        // question was not covered. Capped so an unanswerable question cannot eat every round.
+        let mut followups = 0usize;
+        // The answer given before such a follow-up: used if the follow-up finds nothing new.
+        let mut held: Option<Value> = None;
         for round in 0..max_iterations {
             let last = round + 1 == max_iterations || force_answer;
             let user = build_user_message(&query, req.context.as_deref(), &models, &pool, &queries, req.response_schema.as_ref(), last, max_iterations - round - 1);
@@ -72,16 +77,36 @@ impl Engine {
             match call_json(self.deps.llm.as_ref(), llm_req).await? {
                 JsonReply::Json(v) => {
                     let has_answer = json_str(&v, "answer").is_some();
-                    let action = json_str(&v, "action")
+                    let missing = missing_part(&v);
+                    let mut action = json_str(&v, "action")
                         .map(str::to_ascii_lowercase)
                         .unwrap_or_else(|| if has_answer { "answer".into() } else { "search".into() });
+                    let followup = action != "search" && !last && missing.is_some() && followups < MAX_FOLLOWUPS;
+                    if followup {
+                        action = "search".into();
+                        followups += 1;
+                    }
                     if action == "search" && !last {
-                        let new_queries: Vec<String> = json_strings(v.get("queries"))
+                        let mut wanted = json_strings(v.get("queries"));
+                        if wanted.iter().all(|q| q.trim().is_empty())
+                            && let Some(m) = &missing
+                        {
+                            wanted = vec![m.clone()];
+                        }
+                        let new_queries: Vec<String> = wanted
                             .into_iter()
                             .map(|q| q.trim().to_string())
                             .filter(|q| !q.is_empty() && !queries.iter().any(|x| x.eq_ignore_ascii_case(q)) && !q.eq_ignore_ascii_case(&query))
                             .take(MAX_QUERIES_PER_ROUND)
                             .collect();
+                        if new_queries.is_empty() && followup && has_answer {
+                            // Nothing new to look for: keep the answer the model already gave.
+                            final_obj = Some(v);
+                            break;
+                        }
+                        if followup && has_answer {
+                            held = Some(v.clone());
+                        }
                         // Nothing new to look for: the next round must answer.
                         force_answer = new_queries.is_empty();
                         for q in new_queries {
@@ -107,7 +132,7 @@ impl Engine {
             }
         }
 
-        let obj = final_obj.unwrap_or(Value::Null);
+        let obj = final_obj.or(held).unwrap_or(Value::Null);
         let answer = json_str(&obj, "answer").map(str::to_string).or(fallback).unwrap_or_else(|| NO_ANSWER.to_string());
         let structured = if req.response_schema.is_some() {
             obj.get("structured").filter(|v| !v.is_null()).cloned()
@@ -345,6 +370,20 @@ fn parse_opinions(v: Option<&Value>) -> Vec<ParsedOpinion> {
 }
 
 #[allow(clippy::too_many_arguments)]
+/// At most this many answers are turned into a follow-up search per reflect call.
+const MAX_FOLLOWUPS: usize = 1;
+
+/// The model's "missing" field: the part of the question the memories shown do not cover,
+/// or None when it says nothing is missing.
+fn missing_part(v: &Value) -> Option<String> {
+    let m = json_str(v, "missing")?.trim().trim_end_matches('.');
+    let lower = m.to_ascii_lowercase();
+    let empty = m.is_empty()
+        || ["none", "null", "nothing", "n/a", "na", "-", "no", "nothing is missing", "nothing missing"].contains(&lower.as_str());
+    (!empty).then(|| m.to_string())
+}
+
+#[allow(clippy::too_many_arguments)] // one prompt, built from the loop's state
 fn build_user_message(
     query: &str,
     context: Option<&str>,
@@ -387,7 +426,7 @@ fn build_user_message(
         s.push_str("\nThis is the final round: reply with \"action\": \"answer\" now, using what you have.");
     } else {
         s.push_str(&format!(
-            "\nEither answer now, or search for more memories ({rounds_left} search round(s) left). Search only if the memories above are clearly insufficient."
+            "\nEither answer now, or search for more memories ({rounds_left} search round(s) left). Search if \"missing\" is not null."
         ));
     }
     s

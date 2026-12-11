@@ -1474,9 +1474,21 @@ function viewDocument(el, id) {
         location.hash = '#/documents';
       });
     });
+    const redo = h('button', { type: 'button', title: 'Run fact extraction again on this content with the current model and prompts' }, 'Re-process');
+    redo.addEventListener('click', async () => {
+      const n = (d.memories || []).length;
+      if (!(await confirmDialog('Re-process document',
+        `Extract facts from "${doc.id}" again with the current model and prompts? Its ${plural(n, 'derived memory', 'derived memories')} will be replaced, including any edits made to them.`,
+        'Re-process'))) return;
+      await busy(redo, async () => {
+        const r = await api('POST', bp(`/documents/${enc(doc.id)}/reprocess`));
+        toast(`Re-processed: ${plural((r.memories || []).length, 'memory', 'memories')}`, 'ok');
+        if (el.isConnected) viewDocument(el, id);
+      });
+    });
     return [
       h('a', { class: 'back', href: '#/documents' }, '‹ All documents'),
-      h('div', { class: 'page-head' }, h('h2', { class: 'mono' }, doc.id), h('span', { class: 'spacer' }), del),
+      h('div', { class: 'page-head' }, h('h2', { class: 'mono' }, doc.id), h('span', { class: 'spacer' }), redo, del),
       h('div', { class: 'grid-2' },
         h('div', { class: 'card' }, h('h3', null, 'Content'),
           h('dl', { class: 'kv', style: { marginBottom: '12px' } },

@@ -243,3 +243,66 @@ async fn off_topic_update_target_becomes_a_create() {
     assert_eq!(obs.total, 2, "{texts:?}");
     assert!(texts.iter().any(|t| t.contains("vegetarian lunch")));
 }
+
+#[tokio::test]
+async fn oversized_observation_is_split_by_topic() {
+    let long = format!(
+        "The user works at Contoso as a backend engineer on the payments team, reporting to Priya Raman. {} The user is vegetarian and avoids fish, eggs and dairy at team lunches.",
+        "The payments team uses Go for its services and plans to migrate the ingestion service to Rust by March 2027, with a pilot starting in January. ".repeat(3)
+    );
+    assert!(long.chars().count() > 450);
+    let consolidate = move |req: &LlmRequest| -> Option<String> {
+        if task(req) != "TASK: consolidate" {
+            return None;
+        }
+        let p = user_text(req);
+        let job = flabel(&p, "Contoso");
+        let diet = flabel(&p, "vegetarian");
+        Some(json!({"operations": [{"op": "create", "text": long, "facts": [job, diet]}]}).to_string())
+    };
+    let llm = mock(vec![
+        rule("extract_facts", "two topics", facts_json(&[
+            fact("The user works at Contoso as a backend engineer.", "world", None, &[("Contoso", "organization")], &[]),
+            fact("The user is vegetarian.", "world", None, &[], &[]),
+        ])),
+        Box::new(consolidate),
+        rule("split_observation", "Contoso", json!({"observations": [
+            "The user works at Contoso as a backend engineer on the payments team, reporting to Priya Raman; the team uses Go and plans to move ingestion to Rust by March 2027.",
+            "The user is vegetarian and avoids fish, eggs and dairy at team lunches."
+        ]}).to_string()),
+    ]);
+    let e = engine(llm.clone());
+    e.retain("b", content("two topics")).await.unwrap();
+    let rep = e.consolidate("b").await.unwrap();
+    assert_eq!(rep.created, 2);
+    let obs = e.list_memories("b", MemoryFilter::kinds(&[MemoryKind::Observation]), None, Page::default()).await.unwrap();
+    assert_eq!(obs.total, 2);
+    for o in &obs.memories {
+        assert!(o.text.chars().count() < 450, "{}", o.text);
+        assert!(!o.evidence.is_empty(), "every part keeps supporting evidence: {}", o.text);
+    }
+}
+
+#[tokio::test]
+async fn failed_split_keeps_the_observation_whole() {
+    let long = "Alice likes tea. ".repeat(40);
+    let text = long.clone();
+    let llm = mock(vec![
+        rule("extract_facts", "tea", facts_json(&[
+            fact("Alice likes tea.", "world", None, &[("Alice", "person")], &[]),
+            fact("Alice drinks matcha on weekends.", "world", None, &[("Alice", "person")], &[]),
+        ])),
+        Box::new(move |req: &LlmRequest| {
+            (task(req) == "TASK: consolidate").then(|| {
+                let p = user_text(req);
+                json!({"operations": [{"op": "create", "text": text, "facts": [flabel(&p, "likes tea"), flabel(&p, "matcha")]}]}).to_string()
+            })
+        }),
+        // split_observation gets the fallback "{}": no parts.
+    ]);
+    let e = engine(llm);
+    e.retain("b", content("tea")).await.unwrap();
+    assert_eq!(e.consolidate("b").await.unwrap().created, 1);
+    let obs = e.list_memories("b", MemoryFilter::kinds(&[MemoryKind::Observation]), None, Page::default()).await.unwrap();
+    assert_eq!(obs.memories[0].text, long.trim());
+}

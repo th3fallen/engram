@@ -33,11 +33,16 @@ pub(crate) fn describe_time(d: DateTime<Utc>) -> String {
 /// Compact one-line rendering of a memory for prompts: `[M1] (world, 2026-12-07) text`.
 pub(crate) fn format_memory_line(label: &str, m: &Memory) -> String {
     let mut meta = vec![m.kind.as_str().to_string()];
+    // Event date (when it happens) and the date it was said are both shown: "what is true now"
+    // follows the latest SAID memory, which is not the latest event (a withdrawal said in
+    // December from a race in March).
+    let said = day(m.mentioned_at);
     match (m.occurred_start, m.occurred_end) {
-        (Some(s), Some(e)) if day(s) != day(e) => meta.push(format!("{} to {}", day(s), day(e))),
-        (Some(s), _) => meta.push(day(s)),
-        _ => meta.push(format!("mentioned {}", day(m.mentioned_at))),
+        (Some(s), Some(e)) if day(s) != day(e) => meta.push(format!("event {} to {}", day(s), day(e))),
+        (Some(s), _) if day(s) != said => meta.push(format!("event {}", day(s))),
+        _ => {}
     }
+    meta.push(format!("said {said}"));
     if let Some(c) = m.confidence {
         meta.push(format!("confidence {c:.2}"));
     }
@@ -235,6 +240,20 @@ impl Engine {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use chrono::TimeZone;
+
+    #[test]
+    fn memory_line_shows_event_and_said_dates() {
+        let d = |m, dd| Utc.with_ymd_and_hms(2026, m, dd, 12, 0, 0).unwrap();
+        let mut m = Memory::new("b", MemoryKind::World, "Sam withdrew from the March marathon.");
+        m.mentioned_at = d(12, 1);
+        assert_eq!(format_memory_line("M1", &m), "[M1] (world, said 2026-12-01) Sam withdrew from the March marathon.");
+        m.occurred_start = Some(d(3, 14));
+        assert!(format_memory_line("M1", &m).starts_with("[M1] (world, event 2026-03-14, said 2026-12-01)"));
+        // Same day: no separate event date.
+        m.occurred_start = Some(d(12, 1));
+        assert!(format_memory_line("M1", &m).starts_with("[M1] (world, said 2026-12-01)"));
+    }
 
     #[test]
     fn labels() {

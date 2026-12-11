@@ -207,3 +207,52 @@ async fn reflect_respects_filter_scope() {
     let reqs = llm.requests.lock().unwrap().clone();
     assert!(!user_text(&reqs[0]).contains("coffee"));
 }
+
+#[tokio::test]
+async fn reflect_follows_up_on_missing_part_once() {
+    // The model answers straight away but says part of the question is not covered: the loop
+    // searches for that part (the "missing" text is the query) and asks again.
+    let llm = mock(vec![Box::new(|req: &LlmRequest| {
+        if task(req) != "TASK: reflect" {
+            return None;
+        }
+        let p = user_text(req);
+        if !p.contains("SEARCHES ALREADY MADE") {
+            return Some(json!({"missing": "where Alice led a migration", "action": "answer", "answer": "Alice mentors Rust developers."}).to_string());
+        }
+        Some(json!({"missing": "her manager's name", "action": "answer", "answer": "Alice mentors Rust developers and led the Rust migration at Acme."}).to_string())
+    })]);
+    let e = engine(llm.clone());
+    seed_alice(&e).await;
+    let mut req = ReflectRequest::new("What has Alice done?");
+    req.max_iterations = Some(4);
+    let r = e.reflect("b", req).await.unwrap();
+    assert_eq!(r.queries, vec!["where Alice led a migration".to_string()]);
+    // Second "missing" is ignored: at most one follow-up per call.
+    assert_eq!(llm.request_count(), 2);
+    assert!(r.answer.contains("Acme"));
+}
+
+#[tokio::test]
+async fn reflect_answers_directly_when_nothing_missing() {
+    for missing in [json!(null), json!("none"), json!("")] {
+        let llm = mock(vec![rule("reflect", "", json!({"missing": missing, "action": "answer", "answer": "Alice mentors."}).to_string())]);
+        let e = engine(llm.clone());
+        seed_alice(&e).await;
+        let r = e.reflect("b", ReflectRequest::new("What about Alice?")).await.unwrap();
+        assert_eq!(llm.request_count(), 1, "missing = {missing}");
+        assert!(r.queries.is_empty());
+        assert_eq!(r.answer, "Alice mentors.");
+    }
+}
+
+#[tokio::test]
+async fn reflect_keeps_answer_when_followup_has_nothing_new() {
+    // "missing" repeats the question itself, so there is nothing new to search: the answer stands.
+    let llm = mock(vec![rule("reflect", "", json!({"missing": "What about Alice?", "action": "answer", "answer": "Alice mentors."}).to_string())]);
+    let e = engine(llm.clone());
+    seed_alice(&e).await;
+    let r = e.reflect("b", ReflectRequest::new("What about Alice?")).await.unwrap();
+    assert_eq!(llm.request_count(), 1);
+    assert_eq!(r.answer, "Alice mentors.");
+}

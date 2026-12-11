@@ -2,7 +2,7 @@
 # Full eval matrix: ingest once, answer with recall-llm and reflect, then consolidate a copy and repeat.
 set -u
 cd "$(dirname "$0")/.."
-BIN=./target/release/engram-eval
+BIN=${BIN:-./target/release/engram-eval}
 TAG=${TAG:-$(date -u +%Y%m%dT%H%M%SZ)}
 DB=eval/results/db/$TAG
 mkdir -p "$DB/base" "$DB/consol"

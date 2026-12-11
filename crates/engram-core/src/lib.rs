@@ -126,6 +126,11 @@ impl Engine {
     pub async fn get_document(&self, bank: &str, id: &str) -> Result<DocumentDetail> {
         self.get_document_impl(bank, id).await
     }
+    /// Run extraction again on a stored document (e.g. after prompt or model improvements):
+    /// its memories are replaced as if it were retained again with the same id, timestamp and scope.
+    pub async fn reprocess_document(&self, bank: &str, id: &str) -> Result<RetainResponse> {
+        self.reprocess_document_impl(bank, id).await
+    }
     pub async fn delete_document(&self, bank: &str, id: &str) -> Result<bool> {
         self.delete_document_impl(bank, id).await
     }

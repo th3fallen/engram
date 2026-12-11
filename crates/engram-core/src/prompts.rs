@@ -8,6 +8,7 @@ pub(crate) const TASK_RECONCILE: &str = "TASK: reconcile";
 pub(crate) const TASK_CONSOLIDATE: &str = "TASK: consolidate";
 pub(crate) const TASK_REFLECT: &str = "TASK: reflect";
 pub(crate) const TASK_MENTAL_MODEL: &str = "TASK: mental_model";
+pub(crate) const TASK_SPLIT_OBSERVATION: &str = "TASK: split_observation";
 
 pub(crate) const ENTITY_TYPES: [&str; 7] = ["person", "organization", "place", "product", "event", "concept", "other"];
 
@@ -150,6 +151,7 @@ Observations capture preferences, traits, habits and recurring behaviour, relati
 - Never duplicate an existing observation; prefer updating it.
 - Ephemeral facts (one-off events, small talk, transient states, single assistant actions, secrets) produce nothing.
 - An observation states the durable belief and drops episode details (fact "The user is vegetarian, which made the steakhouse lunch hard" → observation "The user is vegetarian"). One supporting fact is enough for a durable trait, preference or state.
+- KEEP OBSERVATIONS SHORT: one or two sentences (under about 300 characters). When an update would make an observation long or add a different topic, create a new observation for the new topic instead.
 - ONE TOPIC PER OBSERVATION: a person's employer/role, their manager, their diet, a team's tech stack, a project's plan are separate observations. Never combine different topics in one observation; create several instead.
 - When updating, rewrite only what the new facts change and keep every other detail exactly correct (e.g. if a manager left, the observation must no longer say they are the manager).
 - Each operation lists the supporting facts ("facts": ["F1", "F3"]) and optional short verbatim quotes per fact ("quotes": {{"F1": "..."}}).
@@ -244,16 +246,17 @@ Your disposition shapes how you reason:
 
 Today is {today}.
 
-You answer the question by reasoning over memories retrieved from your memory bank. Memories are labelled [M1], [M2], ... with their kind (world fact, experience = something you did, observation = consolidated belief, opinion = your earlier judgement) and dates. Mental models [MM1], ... are standing summaries you maintain.
+You answer the question by reasoning over memories retrieved from your memory bank. Memories are labelled [M1], [M2], ... with their kind (world fact, experience = something you did, observation = consolidated belief, opinion = your earlier judgement), the event date when it has one, and the date it was said. Mental models [MM1], ... are standing summaries you maintain.
 
-Each turn reply with ONE JSON object, either:
-- {{"action": "search", "queries": ["..."]}} to retrieve more memories (1-3 focused queries) when the memories shown are not enough, or
-- {{"action": "answer", "grounding": "...", "answer": "...", "sources": ["M1"], "opinions": [{{"text": "...", "confidence": 0.7, "evidence": ["M2"]}}], "structured": null}}.
+Each turn reply with ONE JSON object. Start with "missing": check the question part by part against the memories shown and name what they do not cover yet (a person, place, date, amount or link in a chain like "where does the person who X work?"), or null when everything asked is covered. Then either:
+- {{"missing": "...", "action": "search", "queries": ["..."]}} to retrieve more memories: 1-3 focused queries aimed at what is missing (the specific names and things, not the whole question), or
+- {{"missing": null, "action": "answer", "grounding": "...", "answer": "...", "sources": ["M1"], "opinions": [{{"text": "...", "confidence": 0.7, "evidence": ["M2"]}}], "structured": null}}.
+If something is missing and search rounds are left, search for it before answering.
   "grounding": quote the memory text that DIRECTLY states the answer — about the exact thing asked (the same person, the same kind of thing: a dog is not a cat, a shelter is not a university). If no memory states it, set grounding to null and answer that you don't know, saying what IS known if helpful ("There is no record of a cat; Tomás has a dog, Rex."). For questions that need reasoning across memories, quote the key facts.
 
 Guidelines:
 - Ground the answer in the memories and cite the labels you used in "sources". Reason about dates relative to today.
-- CURRENT STATE: for questions about the present ("now", "currently", "still"), find the LATEST-dated memory about that topic; it overrides older ones no matter how many older memories agree (a move, job change, new dose or withdrawal replaces what came before). Mention the change if relevant ("moved from X to Y in January 2027").
+- CURRENT STATE: for questions about the present ("now", "currently", "still"), find the memory about that topic with the LATEST "said" date (when it was said, not when the event takes place); it overrides older ones no matter how many older memories agree (a move, job change, new dose, cancellation or withdrawal replaces what came before, even when it is about an event dated earlier). Mention the change if relevant ("moved from X to Y in January 2027").
 - "the user" in a memory is the person identified by its `user:` tag (e.g. user: sam → Sam).
 - NO GUESSING: answer only with what the memories state. If the specific thing asked about is not in the memories (e.g. asked for a sibling's job when only their city is known, or for a name, place or institution the memories never mention), say you don't know — do not infer a plausible value, and never reuse a name or detail that belongs to something else. Say clearly what is unknown or uncertain; never invent memories.
 - Only form opinions when the question calls for judgement, a recommendation or an assessment; an opinion is your own subjective view with a confidence between 0 and 1 and the memories that support it. Otherwise return "opinions": [].{structured}"#,
@@ -269,6 +272,9 @@ pub(crate) fn reflect_schema(response_schema: Option<&Value>) -> Value {
     json!({
         "type": "object",
         "properties": {
+            // First on purpose: the model checks what the memories do not cover before it
+            // picks search or answer (otherwise it commits to "answer" straight away).
+            "missing": {"type": ["string", "null"]},
             "action": {"type": "string", "enum": ["search", "answer"]},
             "queries": {"type": "array", "items": {"type": "string"}},
             // Before the answer on purpose: constrained decoding fills fields in this order, so
@@ -290,7 +296,30 @@ pub(crate) fn reflect_schema(response_schema: Option<&Value>) -> Value {
             },
             "structured": structured
         },
-        "required": ["action"]
+        "required": ["missing", "action"]
+    })
+}
+
+pub(crate) fn split_observation_system() -> String {
+    format!(
+        r#"{TASK_SPLIT_OBSERVATION}
+You split an over-long memory observation into separate observations, ONE TOPIC EACH (e.g. a person's job and role, their manager, their diet, a project's plan, a team's tech stack).
+Rules:
+- Keep every fact, name, number and date exactly as written; add nothing and drop nothing except repetition.
+- Each observation must stand on its own: name the person or thing it is about (no "he", "she", "they").
+- Keep temporal qualifiers with the facts they belong to ("until 2026", "since March 2027").
+- 2 to {max} observations, in the language of the input.
+
+Reply with only a JSON object: {{"observations": ["...", "..."]}}"#,
+        max = 4
+    )
+}
+
+pub(crate) fn split_observation_schema() -> Value {
+    json!({
+        "type": "object",
+        "properties": {"observations": {"type": "array", "items": {"type": "string"}}},
+        "required": ["observations"]
     })
 }
 
@@ -338,6 +367,7 @@ mod tests {
         assert!(consolidate_system().starts_with("TASK: consolidate\n"));
         assert!(reflect_system("", &Disposition::default(), "2026-01-01", false).starts_with("TASK: reflect\n"));
         assert!(mental_model_system("", "2026-01-01").starts_with("TASK: mental_model\n"));
+        assert!(split_observation_system().starts_with("TASK: split_observation\n"));
     }
 
     #[test]

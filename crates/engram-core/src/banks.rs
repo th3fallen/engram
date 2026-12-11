@@ -204,6 +204,39 @@ impl Engine {
         Ok(DocumentDetail { document, memories })
     }
 
+    pub(crate) async fn reprocess_document_impl(&self, bank: &str, id: &str) -> Result<RetainResponse> {
+        let DocumentDetail { document, memories } = self.get_document_impl(bank, id).await?;
+        // Facts stored verbatim (retain with infer=false) appear word for word in the content;
+        // extracted facts are rewritten. There is nothing to re-extract from those.
+        if !memories.is_empty() && memories.iter().all(|m| document.content.contains(m.text.trim())) {
+            return Err(Error::Invalid(format!("document '{id}' was stored verbatim (infer=false); there is nothing to re-extract")));
+        }
+        // The retain call's scope and timestamp live on the memories it produced.
+        let first = |f: fn(&Memory) -> Option<String>| memories.iter().find_map(f);
+        let mut tags: Vec<String> = Vec::new();
+        for t in memories.iter().flat_map(|m| m.tags.iter()) {
+            if !tags.contains(t) {
+                tags.push(t.clone());
+            }
+        }
+        let req = RetainRequest {
+            content: Some(document.content.clone()),
+            context: document.context.clone(),
+            timestamp: Some(memories.iter().map(|m| m.mentioned_at).min().unwrap_or(document.created_at)),
+            document_id: Some(document.id.clone()),
+            user_id: first(|m| m.user_id.clone()),
+            agent_id: first(|m| m.agent_id.clone()),
+            run_id: first(|m| m.run_id.clone()),
+            metadata: document.metadata.clone(),
+            tags,
+            infer: Some(true),
+            // Stored content is already redacted.
+            redaction: Some(RedactionMode::Off),
+            ..Default::default()
+        };
+        self.retain_impl(bank, req).await
+    }
+
     pub(crate) async fn delete_document_impl(&self, bank: &str, id: &str) -> Result<bool> {
         if self.deps.store.get_document(bank, id).await?.is_none() {
             return Ok(false);

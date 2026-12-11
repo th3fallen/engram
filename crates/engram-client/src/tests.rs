@@ -345,6 +345,11 @@ async fn entities_documents_models_maintenance() {
         .mount(&server)
         .await;
     Mock::given(method("POST"))
+        .and(path("/v1/banks/b/documents/doc%201/reprocess"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({"bank_id":"b","document_id":"doc 1","memories":[],"entities":[]})))
+        .mount(&server)
+        .await;
+    Mock::given(method("POST"))
         .and(path("/v1/background/run"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({"consolidation":[],"refreshed_models":[MID]})))
         .mount(&server)
@@ -357,6 +362,7 @@ async fn entities_documents_models_maintenance() {
     assert_eq!(c.entity_graph("b", Some(10)).await.unwrap().nodes.len(), 1);
     assert_eq!(c.list_documents("b", None, None).await.unwrap().len(), 1);
     assert_eq!(c.get_document("b", "doc 1").await.unwrap().document.content, "hello");
+    assert_eq!(c.reprocess_document("b", "doc 1").await.unwrap().document_id.as_deref(), Some("doc 1"));
     assert!(c.delete_document("b", "doc 1").await.unwrap());
     assert_eq!(c.list_mental_models("b").await.unwrap().len(), 1);
     let m = c

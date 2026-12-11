@@ -80,6 +80,7 @@ engram recall demo "Who is my manager?"
 engram reflect demo "What should I prepare for my first 1:1?"
 engram memories list demo --kind observation
 engram models create demo --name diet --question "What are the user's dietary constraints?"
+engram documents reprocess demo --all   # re-extract stored conversations with the current model and prompts
 engram --url http://127.0.0.1:8888 recall demo "..."     # same commands against a running server
 ```
 
@@ -127,12 +128,15 @@ graph spreading activation from the entities named in the query, and a time-rang
 query contains a time expression. Their rankings are merged with reciprocal rank fusion, then reranked
 by a cross-encoder, de-duplicated and cut to `top_k` and a token budget.
 
-**Reflect:** an agentic loop where the LLM sees retrieved memories (plus relevant mental models) and
-either searches again or answers with citations. It is shaped by the bank's background and
+**Reflect:** an agentic loop where the LLM sees retrieved memories (plus relevant mental models),
+first names what part of the question they do not cover yet, and then either searches for that or
+answers with citations. Memories carry both the event date and the date they were said, so "what is
+true now" follows the latest statement. It is shaped by the bank's background and
 disposition, and may form opinions with a confidence score that are saved as memories.
 
 **Background worker:** consolidates new facts into observations, one source at a time in
-chronological order, so newer information updates older beliefs. It also refreshes stale mental
+chronological order, so newer information updates older beliefs. An observation that grows past a
+couple of sentences is split into one observation per topic. It also refreshes stale mental
 models.
 
 ## Evaluation

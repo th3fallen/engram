@@ -323,6 +323,13 @@ pub async fn get_document(
     Ok(Json(s.engine.get_document(&bank, &id).await?))
 }
 
+pub async fn reprocess_document(
+    State(s): State<AppState>,
+    ApiPath((bank, id)): ApiPath<(String, String)>,
+) -> ApiResult<Json<RetainResponse>> {
+    Ok(Json(s.engine.reprocess_document(&bank, &id).await?))
+}
+
 pub async fn delete_document(
     State(s): State<AppState>,
     ApiPath((bank, id)): ApiPath<(String, String)>,

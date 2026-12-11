@@ -380,6 +380,18 @@ enum DocumentsCmd {
         #[arg(long, short)]
         yes: bool,
     },
+    /// Run fact extraction again on stored documents, replacing their memories (picks up
+    /// prompt and model improvements). Edits made to those memories are lost.
+    Reprocess {
+        bank: String,
+        /// Document id; omit with --all to reprocess every document in the bank.
+        #[arg(required_unless_present = "all", conflicts_with = "all")]
+        id: Option<String>,
+        #[arg(long)]
+        all: bool,
+        #[arg(long, short)]
+        yes: bool,
+    },
 }
 
 #[derive(Subcommand, Debug)]
@@ -958,6 +970,52 @@ async fn run_data_command(cli: &Cli, b: &Backend) -> anyhow::Result<()> {
             DocumentsCmd::Show { bank, id } => {
                 let d = b.get_document(bank, id).await?;
                 if json { print_json(&d)? } else { render::document_detail(&d) }
+            }
+            DocumentsCmd::Reprocess { bank, id, all, yes } => {
+                let ids: Vec<String> = match id {
+                    Some(id) => vec![id.clone()],
+                    None => {
+                        let mut ids = Vec::new();
+                        let mut offset = 0;
+                        loop {
+                            let page = b.list_documents(bank, Some(200), Some(offset)).await?;
+                            offset += page.len();
+                            let done = page.len() < 200;
+                            ids.extend(page.into_iter().map(|d| d.id));
+                            if done {
+                                break;
+                            }
+                        }
+                        ids
+                    }
+                };
+                let what = if *all { format!("all {} documents", ids.len()) } else { format!("document '{}'", ids[0]) };
+                confirm(&format!("re-extract {what} in bank '{bank}', replacing their memories"), *yes)?;
+                let mut results = Vec::new();
+                let mut failed = 0usize;
+                for (i, id) in ids.iter().enumerate() {
+                    match b.reprocess_document(bank, id).await {
+                        Ok(r) => {
+                            if !json {
+                                println!("{} [{}/{}] {id}: {} memories", render::green("✓"), i + 1, ids.len(), r.memories.len());
+                            }
+                            results.push(json!({ "document_id": id, "ok": true, "memories": r.memories.len() }));
+                        }
+                        Err(e) if *all => {
+                            failed += 1;
+                            if !json {
+                                eprintln!("✗ [{}/{}] {id}: {e}", i + 1, ids.len());
+                            }
+                            results.push(json!({ "document_id": id, "ok": false, "error": e.to_string() }));
+                        }
+                        Err(e) => return Err(e.into()),
+                    }
+                }
+                if json {
+                    print_json(&json!({ "results": results, "failed": failed }))?;
+                } else if *all {
+                    println!("reprocessed {} of {} documents", ids.len() - failed, ids.len());
+                }
             }
             DocumentsCmd::Delete { bank, id, yes } => {
                 confirm(&format!("delete document '{id}' and its memories from bank '{bank}'"), *yes)?;

@@ -89,6 +89,7 @@ fn build_router(state: AppState, ct: CancellationToken) -> Router {
         .route("/v1/banks/{bank}/graph", get(r::graph))
         .route("/v1/banks/{bank}/documents", get(r::list_documents))
         .route("/v1/banks/{bank}/documents/{id}", get(r::get_document).delete(r::delete_document))
+        .route("/v1/banks/{bank}/documents/{id}/reprocess", post(r::reprocess_document))
         .route("/v1/banks/{bank}/mental-models", get(r::list_mental_models).post(r::create_mental_model))
         .route(
             "/v1/banks/{bank}/mental-models/{id}",

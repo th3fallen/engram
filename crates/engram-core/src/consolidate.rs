@@ -6,7 +6,7 @@ use engram_types::*;
 use serde_json::Value;
 
 use crate::Engine;
-use crate::llm_json::call_json_strict;
+use crate::llm_json::{JsonReply, call_json, call_json_strict};
 use crate::prompts;
 use crate::util::{format_memory_line, json_str, json_strings, parse_label, truncate_chars};
 
@@ -18,6 +18,12 @@ const COPY_COSINE: f32 = 0.95;
 const UPDATE_MIN_COSINE: f32 = 0.45;
 /// …and below this one it needs a shared entity with the supporting facts.
 const UPDATE_SAME_TOPIC_COSINE: f32 = 0.6;
+/// An observation longer than this (characters) is split into single-topic observations: long
+/// ones grow by absorbing unrelated facts ("kitchen-sink" notes mixing job, diet and plans) and
+/// then rank for every question while answering none of them well.
+pub(crate) const OBS_SPLIT_CHARS: usize = 450;
+/// At most this many parts come out of one split.
+const MAX_SPLIT_PARTS: usize = 4;
 
 #[derive(Debug)]
 struct Op {
@@ -128,6 +134,7 @@ impl Engine {
             .temperature(self.config.llm.temperature);
         let v = call_json_strict(self.deps.llm.as_ref(), req).await?;
         let ops = parse_ops(&v, facts.len(), observations.len());
+        let ops = self.split_oversized(bank, ops, facts, &observations).await;
 
         let mut outcome = BatchOutcome::default();
         if ops.is_empty() {
@@ -285,6 +292,106 @@ impl Engine {
             }
         }
         Ok(outcome)
+    }
+}
+
+impl Engine {
+    /// Replace each operation whose text is over [`OBS_SPLIT_CHARS`] by one operation per topic.
+    /// For an update, the part closest to the observation being updated keeps the target (and
+    /// with it the observation's id and history); the other parts become creates. Each part is
+    /// supported by the operation's facts closest to it. Any failure keeps the operation as is.
+    async fn split_oversized(&self, bank: &str, ops: Vec<Op>, facts: &[Memory], observations: &[Memory]) -> Vec<Op> {
+        let mut out = Vec::with_capacity(ops.len());
+        for op in ops {
+            if op.text.chars().count() <= OBS_SPLIT_CHARS {
+                out.push(op);
+                continue;
+            }
+            match self.split_op(bank, &op, facts, observations).await {
+                Some(parts) => out.extend(parts),
+                None => out.push(op),
+            }
+        }
+        out
+    }
+
+    async fn split_op(&self, bank: &str, op: &Op, facts: &[Memory], observations: &[Memory]) -> Option<Vec<Op>> {
+        let req = LlmRequest::new(prompts::split_observation_system(), format!("OBSERVATION:\n{}", op.text))
+            .with_schema(prompts::split_observation_schema())
+            .temperature(self.config.llm.temperature);
+        let parts: Vec<String> = match call_json(self.deps.llm.as_ref(), req).await {
+            Ok(JsonReply::Json(v)) => json_strings(v.get("observations"))
+                .into_iter()
+                .map(|p| p.trim().to_string())
+                .filter(|p| !p.is_empty())
+                .take(MAX_SPLIT_PARTS)
+                .collect(),
+            Ok(JsonReply::Unparsed(_)) => Vec::new(),
+            Err(e) => {
+                tracing::warn!(error = %e, "consolidation: observation split failed; keeping it whole");
+                Vec::new()
+            }
+        };
+        if parts.len() < 2 {
+            return None;
+        }
+        let part_embs = self.embed_texts(&parts).await.ok()?;
+        let mut fact_embs: Vec<Option<Vec<f32>>> = Vec::with_capacity(op.facts.len());
+        for &i in &op.facts {
+            fact_embs.push(self.deps.store.get_embedding(bank, facts[i].id).await.ok().flatten());
+        }
+        let best_part = |e: &[f32]| {
+            part_embs
+                .iter()
+                .enumerate()
+                .map(|(i, p)| (i, cosine(p, e)))
+                .max_by(|a, b| a.1.total_cmp(&b.1))
+                .map(|(i, _)| i)
+                .unwrap_or(0)
+        };
+        // The part that continues the updated observation.
+        let keep = match op.target {
+            Some(t) => match self.deps.store.get_embedding(bank, observations[t].id).await.ok().flatten() {
+                Some(old) => best_part(&old),
+                None => 0,
+            },
+            None => usize::MAX,
+        };
+        // Each supporting fact goes to the part it is closest to.
+        let mut support: Vec<Vec<usize>> = vec![Vec::new(); parts.len()];
+        for (&f, emb) in op.facts.iter().zip(&fact_embs) {
+            let p = emb.as_deref().map(best_part).unwrap_or(0);
+            support[p].push(f);
+        }
+        // A part no fact went to borrows the fact closest to it.
+        for (p, pe) in part_embs.iter().enumerate() {
+            if support[p].is_empty()
+                && let Some((&f, _)) = op
+                    .facts
+                    .iter()
+                    .zip(&fact_embs)
+                    .filter_map(|(f, e)| e.as_deref().map(|e| (f, cosine(pe, e))))
+                    .max_by(|a, b| a.1.total_cmp(&b.1))
+            {
+                support[p].push(f);
+            }
+        }
+        let n = parts.len();
+        let out: Vec<Op> = parts
+            .into_iter()
+            .zip(support)
+            .enumerate()
+            .filter(|(i, (_, f))| !f.is_empty() || *i == keep)
+            .map(|(i, (text, mut f))| {
+                if f.is_empty() {
+                    f = op.facts.clone();
+                }
+                let quotes = op.quotes.iter().filter(|(k, _)| f.contains(k)).map(|(k, v)| (*k, v.clone())).collect();
+                Op { target: (i == keep).then_some(op.target).flatten(), text, facts: f, quotes }
+            })
+            .collect();
+        tracing::debug!(parts = n, kept = out.len(), "consolidation: split an oversized observation");
+        (out.len() >= 2).then_some(out)
     }
 }
 

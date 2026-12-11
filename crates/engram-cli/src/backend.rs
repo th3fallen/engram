@@ -182,6 +182,13 @@ impl Backend {
         }
     }
 
+    pub async fn reprocess_document(&self, bank: &str, id: &str) -> Result<RetainResponse> {
+        match self {
+            Backend::Local(e) => e.reprocess_document(bank, id).await,
+            Backend::Remote(c) => c.reprocess_document(bank, id).await,
+        }
+    }
+
     pub async fn delete_document(&self, bank: &str, id: &str) -> Result<()> {
         match self {
             Backend::Local(e) => {

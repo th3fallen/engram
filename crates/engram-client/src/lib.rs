@@ -388,6 +388,11 @@ impl EngramClient {
         self.send(self.request(Method::GET, &["v1", "banks", bank, "documents", id])).await
     }
 
+    /// `POST /v1/banks/{bank}/documents/{id}/reprocess`: run extraction again on a stored document.
+    pub async fn reprocess_document(&self, bank: &str, id: &str) -> Result<RetainResponse> {
+        self.send(self.request(Method::POST, &["v1", "banks", bank, "documents", id, "reprocess"])).await
+    }
+
     /// `DELETE /v1/banks/{bank}/documents/{id}`
     pub async fn delete_document(&self, bank: &str, id: &str) -> Result<bool> {
         let d: DeletedFlag = self.send(self.request(Method::DELETE, &["v1", "banks", bank, "documents", id])).await?;
