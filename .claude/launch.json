@@ -4,13 +4,28 @@
     {
       "name": "engram",
       "runtimeExecutable": "cargo",
-      "runtimeArgs": ["run", "--release", "-p", "engram-cli", "--", "--config", "engram.dev.toml", "serve"],
-      "port": 8888
+      "runtimeArgs": [
+        "run",
+        "--release",
+        "-p",
+        "engram-cli",
+        "--",
+        "--config",
+        "engram.dev.toml",
+        "serve"
+      ],
+      "port": 8888,
+      "env": {
+        "ENGRAM_UI_DIR": "crates/engram-server/ui"
+      }
     },
     {
       "name": "engram-ui-mock",
       "runtimeExecutable": "node",
-      "runtimeArgs": ["clients/ui-mock/server.mjs", "8899"],
+      "runtimeArgs": [
+        "clients/ui-mock/server.mjs",
+        "8899"
+      ],
       "port": 8899
     }
   ]

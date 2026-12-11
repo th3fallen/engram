@@ -187,6 +187,13 @@ cd clients/python; .venv\Scripts\python -m pytest
 cd clients/typescript; npm test
 ```
 
+Working on the web UI (`crates/engram-server/ui`): start the server with `ENGRAM_UI_DIR` pointing at that folder
+and it serves the files from disk, so edits show up on reload without a rebuild (release builds embed them):
+
+```powershell
+$env:ENGRAM_UI_DIR = "crates/engram-server/ui"; cargo run -p engram-cli -- serve
+```
+
 ## License
 
 MIT

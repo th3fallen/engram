@@ -4,6 +4,7 @@
 
 const LS_KEY = 'engram.apiKey';
 const LS_BANK = 'engram.bank';
+const LS_THEME = 'engram.theme';
 const KINDS = ['world', 'experience', 'observation', 'opinion'];
 const STRATEGIES = ['semantic', 'keyword', 'graph', 'temporal'];
 const BANK_ID_RE = /^[A-Za-z0-9_.:-]{1,128}$/;
@@ -1251,9 +1252,8 @@ function forceGraph(wrap, data, onPick) {
     const v = (n) => cs.getPropertyValue(n).trim();
     return { text: v('--text'), edge: v('--border-strong'), bg: v('--panel'), accent: v('--accent') };
   }
-  const mq = matchMedia('(prefers-color-scheme: dark)');
   const onScheme = () => { colors = readColors(); draw(); };
-  mq.addEventListener('change', onScheme);
+  window.addEventListener('engram:themechange', onScheme);
 
   function step() {
     for (let i = 0; i < N; i++) {
@@ -1329,7 +1329,7 @@ function forceGraph(wrap, data, onPick) {
 
   function loop() {
     raf = 0;
-    if (!canvas.isConnected) { ro.disconnect(); mq.removeEventListener('change', onScheme); return; }
+    if (!canvas.isConnected) { ro.disconnect(); window.removeEventListener('engram:themechange', onScheme); return; }
     step(); draw();
     if (alpha > 0.01 || drag) raf = requestAnimationFrame(loop);
   }
@@ -1642,6 +1642,65 @@ function refreshCurrent() {
 }
 
 // ---------------------------------------------------------------------------
+// Theme: System (follows the OS) / Light / Dark, saved per browser. index.html applies the saved
+// choice before first paint; this keeps it in sync and announces changes (`engram:themechange`)
+// so canvas views can repaint.
+// ---------------------------------------------------------------------------
+
+const THEMES = ['system', 'light', 'dark'];
+const THEME_LABEL = { system: 'System', light: 'Light', dark: 'Dark' };
+const darkQuery = matchMedia('(prefers-color-scheme: dark)');
+const SVG_NS = 'http://www.w3.org/2000/svg';
+const THEME_ICON = {
+  system: ['M3 4h18v12H3z', 'M8 20h8', 'M12 16v4'],
+  light: ['M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8z', 'M12 2v2', 'M12 20v2', 'M4.9 4.9l1.4 1.4', 'M17.7 17.7l1.4 1.4', 'M2 12h2', 'M20 12h2', 'M4.9 19.1l1.4-1.4', 'M17.7 6.3l1.4-1.4'],
+  dark: ['M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z'],
+};
+
+function themePref() {
+  let t = null;
+  try { t = localStorage.getItem(LS_THEME); } catch { /* storage disabled */ }
+  return THEMES.includes(t) ? t : 'system';
+}
+
+function themeIcon(pref) {
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  for (const [k, v] of Object.entries({ viewBox: '0 0 24 24', width: '16', height: '16', fill: 'none', stroke: 'currentColor', 'stroke-width': '2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' })) svg.setAttribute(k, v);
+  for (const d of THEME_ICON[pref]) {
+    const p = document.createElementNS(SVG_NS, 'path');
+    p.setAttribute('d', d);
+    svg.append(p);
+  }
+  return svg;
+}
+
+function applyTheme() {
+  const pref = themePref();
+  const dark = pref === 'dark' || (pref === 'system' && darkQuery.matches);
+  const theme = dark ? 'dark' : 'light';
+  const changed = document.documentElement.dataset.theme !== theme;
+  document.documentElement.dataset.theme = theme;
+  const btn = $('#theme-btn');
+  if (btn) {
+    const next = THEMES[(THEMES.indexOf(pref) + 1) % THEMES.length];
+    btn.replaceChildren(themeIcon(pref), h('span', null, THEME_LABEL[pref]));
+    btn.title = `Theme: ${THEME_LABEL[pref]}${pref === 'system' ? ` (${theme})` : ''} — click for ${THEME_LABEL[next]}`;
+    btn.setAttribute('aria-label', btn.title);
+  }
+  if (changed) window.dispatchEvent(new Event('engram:themechange'));
+}
+
+function cycleTheme() {
+  const next = THEMES[(THEMES.indexOf(themePref()) + 1) % THEMES.length];
+  try {
+    if (next === 'system') localStorage.removeItem(LS_THEME); else localStorage.setItem(LS_THEME, next);
+  } catch { /* storage disabled: applies for this page only */ }
+  applyTheme();
+}
+
+darkQuery.addEventListener('change', () => { if (themePref() === 'system') applyTheme(); });
+
+// ---------------------------------------------------------------------------
 // Boot
 // ---------------------------------------------------------------------------
 
@@ -1650,6 +1709,8 @@ function boot() {
   $('#new-bank-btn').addEventListener('click', newBankDialog);
   $('#settings-btn').addEventListener('click', showSettings);
   $('#config-btn').addEventListener('click', () => showConfig().catch(toastErr));
+  $('#theme-btn').addEventListener('click', cycleTheme);
+  applyTheme();
   window.addEventListener('hashchange', render);
   checkHealth();
   setInterval(checkHealth, 15000);

@@ -133,16 +133,32 @@ const UI_INDEX: &str = include_str!("../ui/index.html");
 const UI_JS: &str = include_str!("../ui/app.js");
 const UI_CSS: &str = include_str!("../ui/styles.css");
 
+/// UI asset: the embedded copy, or — when `ENGRAM_UI_DIR` points at a directory (UI development)
+/// — the file read from disk on every request, so edits show up on reload without a rebuild.
+async fn ui_asset(name: &str, embedded: &'static str, content_type: &'static str) -> Response {
+    let body = match std::env::var_os("ENGRAM_UI_DIR") {
+        Some(dir) => match tokio::fs::read_to_string(std::path::Path::new(&dir).join(name)).await {
+            Ok(s) => s,
+            Err(e) => {
+                tracing::warn!(error = %e, file = name, "ENGRAM_UI_DIR: could not read UI file; serving embedded copy");
+                embedded.to_string()
+            }
+        },
+        None => embedded.to_string(),
+    };
+    ([(header::CONTENT_TYPE, content_type), (header::CACHE_CONTROL, "no-cache")], body).into_response()
+}
+
 async fn ui_index() -> Response {
-    ([(header::CONTENT_TYPE, "text/html; charset=utf-8"), (header::CACHE_CONTROL, "no-cache")], UI_INDEX).into_response()
+    ui_asset("index.html", UI_INDEX, "text/html; charset=utf-8").await
 }
 
 async fn ui_js() -> Response {
-    ([(header::CONTENT_TYPE, "text/javascript; charset=utf-8"), (header::CACHE_CONTROL, "no-cache")], UI_JS).into_response()
+    ui_asset("app.js", UI_JS, "text/javascript; charset=utf-8").await
 }
 
 async fn ui_css() -> Response {
-    ([(header::CONTENT_TYPE, "text/css; charset=utf-8"), (header::CACHE_CONTROL, "no-cache")], UI_CSS).into_response()
+    ui_asset("styles.css", UI_CSS, "text/css; charset=utf-8").await
 }
 
 // -------------------------------------------------------------------- auth

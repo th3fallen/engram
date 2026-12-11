@@ -1,4 +1,6 @@
-/* engram web UI — no external resources. Light/dark via prefers-color-scheme. */
+/* engram web UI — no external resources.
+   Theme: <html data-theme="light|dark">, set before first paint by the inline script in index.html
+   from the saved choice (System / Light / Dark; System follows prefers-color-scheme). */
 :root {
   --bg: #f6f7f9;
   --panel: #ffffff;
@@ -31,35 +33,33 @@
   --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   color-scheme: light;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0f1115;
-    --panel: #171a21;
-    --panel-2: #1e222b;
-    --border: #2a2f3a;
-    --border-strong: #394050;
-    --text: #e6e8ec;
-    --muted: #9aa4b2;
-    --faint: #6b7484;
-    --accent: #818cf8;
-    --accent-hover: #a5b4fc;
-    --accent-soft: #23264a;
-    --accent-text: #0f1115;
-    --danger: #f87171;
-    --danger-soft: #3a1d20;
-    --ok: #4ade80;
-    --ok-soft: #173024;
-    --warn: #fbbf24;
-    --warn-soft: #3a2e14;
-    --info: #60a5fa;
-    --info-soft: #172a45;
-    --purple: #c4b5fd;
-    --purple-soft: #2c2346;
-    --grey-soft: #262b35;
-    --shadow: 0 1px 2px rgba(0, 0, 0, .4);
-    --shadow-lg: 0 12px 32px rgba(0, 0, 0, .55);
-    color-scheme: dark;
-  }
+:root[data-theme="dark"] {
+  --bg: #0f1115;
+  --panel: #171a21;
+  --panel-2: #1e222b;
+  --border: #2a2f3a;
+  --border-strong: #394050;
+  --text: #e6e8ec;
+  --muted: #9aa4b2;
+  --faint: #6b7484;
+  --accent: #818cf8;
+  --accent-hover: #a5b4fc;
+  --accent-soft: #23264a;
+  --accent-text: #0f1115;
+  --danger: #f87171;
+  --danger-soft: #3a1d20;
+  --ok: #4ade80;
+  --ok-soft: #173024;
+  --warn: #fbbf24;
+  --warn-soft: #3a2e14;
+  --info: #60a5fa;
+  --info-soft: #172a45;
+  --purple: #c4b5fd;
+  --purple-soft: #2c2346;
+  --grey-soft: #262b35;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .4);
+  --shadow-lg: 0 12px 32px rgba(0, 0, 0, .55);
+  color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
@@ -68,7 +68,6 @@ body {
   font: 14px/1.5 var(--sans);
   background: var(--bg);
   color: var(--text);
-  min-width: 900px;
 }
 a { color: var(--accent); text-decoration: none; }
 a:hover { text-decoration: underline; }
@@ -98,6 +97,8 @@ hr { border: 0; border-top: 1px solid var(--border); margin: 16px 0; }
   border: 2px solid rgba(255, 255, 255, .9);
 }
 .topbar .spacer { flex: 1; }
+.theme-btn { display: inline-flex; align-items: center; gap: 6px; }
+.theme-btn svg { flex: none; }
 .bank-picker { display: flex; align-items: center; gap: 6px; }
 .bank-picker label { color: var(--muted); font-size: 12px; }
 .bank-picker select { min-width: 180px; }
@@ -111,6 +112,8 @@ hr { border: 0; border-top: 1px solid var(--border); margin: 16px 0; }
   background: var(--panel); border-bottom: 1px solid var(--border);
   overflow-x: auto; position: sticky; top: 53px; z-index: 19;
 }
+.tabs { scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
 .tabs a {
   padding: 10px 14px; color: var(--muted); font-weight: 500; white-space: nowrap;
   border-bottom: 2px solid transparent; text-decoration: none;
@@ -405,3 +408,29 @@ details.collapsible > summary:hover { color: var(--text); }
 .page-head { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
 .page-head h2 { margin: 0; }
 .page-head .spacer { flex: 1; }
+
+/* ---------- narrow screens (phones, split windows) ---------- */
+@media (max-width: 760px) {
+  /* The header wraps onto two lines, so only the tab strip stays pinned. */
+  .topbar { position: static; flex-wrap: wrap; gap: 8px; padding: 8px 12px; }
+  .tabs { top: 0; padding: 0 8px; }
+  .tabs a { padding: 9px 10px; }
+  .brand { margin-right: 0; }
+  /* Row 1: brand … health, theme, config, settings. Row 2: the bank picker, full width. */
+  .bank-picker { order: 10; flex: 1 1 100%; min-width: 0; }
+  .bank-picker label { display: none; }
+  .bank-picker select { min-width: 0; flex: 1; }
+  .topbar .spacer { display: none; }
+  .health { margin-left: auto; }
+  .tbl td.text { min-width: 240px; }
+  .health-text, .theme-btn span { display: none; }
+  main#view { padding: 12px; }
+  .card { padding: 12px 14px; }
+  .filters label.field, .filters label.field.wide { min-width: 0; flex: 1 1 140px; }
+  .chat { height: calc(100vh - 150px); min-height: 360px; }
+  .chat-opts input[type=text] { width: 100%; }
+  .msg, .msg.assistant { max-width: 100%; width: 100%; }
+  .drawer { width: 100vw; }
+  .modal-backdrop { padding: 12px; }
+  #toasts { left: 12px; right: 12px; max-width: none; }
+}
