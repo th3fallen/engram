@@ -18,7 +18,6 @@ use tower_http::cors::CorsLayer;
 use tower_http::trace::TraceLayer;
 
 use engram_core::{Engine, EngineDeps};
-use engram_store::SqliteStore;
 use engram_types::{Bank, Config, Error, Result};
 
 mod error;
@@ -40,19 +39,20 @@ pub struct AppState {
     pub config: Arc<Config>,
 }
 
-/// Build a fully wired engine from config: SQLite store at `config.db_path()`, LLM/embedder/
-/// reranker from engram-providers (local models cached in `config.models_dir()`).
+/// Build a fully wired engine from config: the store from `[storage]` (SQLite at
+/// `config.db_path()` by default, or PostgreSQL), LLM/embedder/reranker from engram-providers
+/// (local models cached in `config.models_dir()`).
 pub async fn build_engine(config: &Config) -> Result<Arc<Engine>> {
+    std::fs::create_dir_all(&config.data_dir)
+        .map_err(|e| Error::Config(format!("cannot create data dir {}: {e}", config.data_dir.display())))?;
+    let store = engram_store::open_store(&config.storage, &config.db_path()).await?;
     let config = config.clone();
     tokio::task::spawn_blocking(move || -> Result<Arc<Engine>> {
-        std::fs::create_dir_all(&config.data_dir)
-            .map_err(|e| Error::Config(format!("cannot create data dir {}: {e}", config.data_dir.display())))?;
-        let store = SqliteStore::open(&config.db_path())?;
         let models_dir = config.models_dir();
         let llm = engram_providers::build_llm(&config.llm)?;
         let embedder = engram_providers::build_embedder(&config.embedding, &models_dir)?;
         let reranker = engram_providers::build_reranker(&config.reranker, &models_dir, Some(llm.clone()))?;
-        let deps = EngineDeps { store: Arc::new(store), llm, embedder, reranker };
+        let deps = EngineDeps { store, llm, embedder, reranker };
         Ok(Arc::new(Engine::new(deps, config)))
     })
     .await

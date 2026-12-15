@@ -6,9 +6,10 @@ Long-term memory for AI agents, in Rust. engram combines the ideas of
 four-strategy retrieval with rank fusion and reranking, consolidated observations, opinions, mental
 models, dispositions, memory defense) in a **single self-contained binary**.
 
-There's no Postgres, Qdrant, Docker or Python runtime: storage is embedded SQLite (FTS5 + an exact
-in-memory vector index), and embeddings and reranking run in-process via ONNX. The LLM can be local
-(Ollama, LM Studio, vLLM) or any of 25+ hosted providers.
+There's no Qdrant, Docker or Python runtime: storage is embedded SQLite (FTS5 + an exact in-memory
+vector index) by default, or PostgreSQL with pgvector when you want a shared server. Embeddings and
+reranking run in-process via ONNX. The LLM can be local (Ollama, LM Studio, vLLM) or any of 25+
+hosted providers.
 
 ```
 engram serve      →  REST API · mem0-compatible API · MCP (HTTP + stdio) · web UI · background worker
@@ -78,6 +79,25 @@ engram serve
 
 Open http://127.0.0.1:8888 for the web UI. See [engram.example.toml](engram.example.toml) for every option;
 any option can also be set with `ENGRAM_*` environment variables (e.g. `ENGRAM_LLM_MODEL`).
+
+### PostgreSQL instead of SQLite
+
+By default everything lives in one SQLite file (`<data_dir>/engram.db`). To share memory between
+several engram servers, or to use a managed database, point engram at PostgreSQL 14+ with the
+[pgvector](https://github.com/pgvector/pgvector) extension (available on Supabase, Neon, Amazon RDS /
+Aurora, Google Cloud SQL / AlloyDB, Azure, and in the `pgvector/pgvector` Docker image):
+
+```toml
+[storage]
+url = "postgres://engram:secret@db.internal:5432/engram?sslmode=require"   # or ENGRAM_DATABASE_URL
+schema = "engram"           # created if missing; tables live here
+```
+
+engram creates the extension (if your role may), the schema and its tables on first start. TLS
+certificates are always verified against the public web roots; add `sslrootcert=/path/ca.pem` for a
+private CA (for example Amazon RDS), or `sslmode=disable` for a local server without TLS. Use a direct
+or session-pooled connection, not a transaction pooler. The same store test suite runs against both backends.
+Moving existing data between backends is not automated yet.
 
 ### CLI
 
@@ -199,7 +219,7 @@ Run it yourself: `cargo build --release -p engram-eval`, then `bash eval/run_all
 |---|---|
 | `engram-types` | Domain model, API types, config, `Store`/`Llm`/`Embedder`/`Reranker` traits, test doubles |
 | `engram-text` | Redaction patterns, time-expression parsing, robust LLM-JSON extraction, chunking |
-| `engram-store` | SQLite backend: FTS5 BM25, exact vector search, entity graph, history |
+| `engram-store` | Storage: SQLite (FTS5 BM25, exact vector search) and PostgreSQL (pgvector, `tsvector`); entity graph, history |
 | `engram-providers` | OpenAI-compatible (25+ presets), Anthropic, Ollama native, local ONNX embedder + reranker, Cohere/Jina/Voyage/TEI |
 | `engram-core` | The engine: retain, recall, reflect, consolidation, mental models |
 | `engram-server` | axum REST + mem0 routes + MCP (rmcp) + embedded web UI |
@@ -212,6 +232,10 @@ Run it yourself: `cargo build --release -p engram-eval`, then `bash eval/run_all
 ```sh
 cargo test --workspace                       # unit + integration tests, fully offline (mock LLM, hash embedder)
 ENGRAM_LIVE_TESTS=1 cargo test -p engram-providers -- --nocapture   # live tests against Ollama + local models
+# the store suite against PostgreSQL (any throwaway database with pgvector):
+docker run -d --rm -p 5433:5432 -e POSTGRES_PASSWORD=engram pgvector/pgvector:pg17
+ENGRAM_TEST_POSTGRES_URL='postgres://postgres:engram@localhost:5433/postgres?sslmode=disable' \
+  cargo test -p engram-store --test postgres
 (cd clients/python && python3 -m venv .venv && .venv/bin/pip install -e '.[dev]' && .venv/bin/pytest)
 (cd clients/typescript && npm ci && npm test)
 ```

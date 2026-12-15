@@ -15,6 +15,7 @@ use crate::error::{Error, Result};
 pub struct Config {
     /// Where the SQLite database and downloaded local models live (default `~/.engram`).
     pub data_dir: PathBuf,
+    pub storage: StorageConfig,
     pub server: ServerConfig,
     pub llm: LlmConfig,
     pub embedding: EmbeddingConfig,
@@ -31,6 +32,7 @@ impl Default for Config {
     fn default() -> Self {
         Self {
             data_dir: dirs::home_dir().unwrap_or_else(|| PathBuf::from(".")).join(".engram"),
+            storage: StorageConfig::default(),
             server: ServerConfig::default(),
             llm: LlmConfig::default(),
             embedding: EmbeddingConfig::default(),
@@ -42,6 +44,40 @@ impl Default for Config {
             mental_models: MentalModelConfig::default(),
             redaction: RedactionConfig::default(),
         }
+    }
+}
+
+/// Database backend. With no `url`, a SQLite file at `<data_dir>/engram.db`.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct StorageConfig {
+    /// `postgres://user:pass@host:5432/db` for PostgreSQL (needs the pgvector extension), or a
+    /// SQLite file path (`sqlite:` prefix optional). Env: `ENGRAM_DATABASE_URL`.
+    pub url: Option<String>,
+    /// PostgreSQL schema for engram's tables (created if missing). Env: `ENGRAM_DATABASE_SCHEMA`.
+    pub schema: String,
+    /// PostgreSQL connection pool size.
+    pub max_connections: usize,
+}
+
+impl Default for StorageConfig {
+    fn default() -> Self {
+        Self { url: None, schema: "engram".into(), max_connections: 10 }
+    }
+}
+
+/// Replaces the password of a `scheme://user:password@host` URL with `***`.
+pub fn mask_url_password(url: &str) -> String {
+    let Some((scheme, rest)) = url.split_once("://") else {
+        return url.to_string();
+    };
+    let auth_end = rest.find(['/', '?']).unwrap_or(rest.len());
+    let Some(at) = rest[..auth_end].rfind('@') else {
+        return url.to_string();
+    };
+    match rest[..at].split_once(':') {
+        Some((user, _)) => format!("{scheme}://{user}:***{}", &rest[at..]),
+        None => url.to_string(),
     }
 }
 
@@ -373,6 +409,8 @@ impl Config {
             s(k).and_then(|v| v.parse().ok())
         }
         if let Some(v) = s("ENGRAM_DATA_DIR") { self.data_dir = v.into(); }
+        if let Some(v) = s("ENGRAM_DATABASE_URL") { self.storage.url = Some(v); }
+        if let Some(v) = s("ENGRAM_DATABASE_SCHEMA") { self.storage.schema = v; }
         if let Some(v) = s("ENGRAM_HOST") { self.server.host = v; }
         if let Some(v) = p("ENGRAM_PORT") { self.server.port = v; }
         if let Some(v) = s("ENGRAM_API_KEY") { self.server.api_key = Some(v); }
@@ -432,6 +470,7 @@ impl Config {
         mask(&mut c.llm.api_key);
         mask(&mut c.embedding.api_key);
         mask(&mut c.reranker.api_key);
+        c.storage.url = c.storage.url.as_deref().map(mask_url_password);
         c
     }
 }
@@ -439,6 +478,17 @@ impl Config {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn masks_database_password() {
+        assert_eq!(mask_url_password("postgres://u:secret@h:5432/db?x=1"), "postgres://u:***@h:5432/db?x=1");
+        assert_eq!(mask_url_password("postgres://u@h/db"), "postgres://u@h/db");
+        assert_eq!(mask_url_password("postgres://h/db?a=b@c"), "postgres://h/db?a=b@c");
+        assert_eq!(mask_url_password("/tmp/engram.db"), "/tmp/engram.db");
+        let mut c = Config::default();
+        c.storage.url = Some("postgres://u:p@w@h/db".into());
+        assert_eq!(c.redacted().storage.url.as_deref(), Some("postgres://u:***@h/db"));
+    }
 
     #[test]
     fn roundtrip_toml() {

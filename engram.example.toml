@@ -3,6 +3,12 @@
 
 # data_dir = "C:/Users/you/.engram"
 
+[storage]
+# Default: a SQLite file at <data_dir>/engram.db. For PostgreSQL (needs the pgvector extension):
+# url = "postgres://engram:secret@db.internal:5432/engram?sslmode=require"   # or ENGRAM_DATABASE_URL
+# schema = "engram"              # tables live here (created if missing)
+# max_connections = 10
+
 [server]
 host = "127.0.0.1"
 port = 8888

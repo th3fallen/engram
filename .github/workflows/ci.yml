@@ -35,6 +35,32 @@ jobs:
       - name: Tests
         run: cargo test --workspace --locked
 
+  postgres:
+    name: PostgreSQL store (pg${{ matrix.pg }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        pg: ["14", "17"]
+    services:
+      postgres:
+        image: pgvector/pgvector:pg${{ matrix.pg }}
+        env:
+          POSTGRES_PASSWORD: engram
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      ENGRAM_TEST_POSTGRES_URL: postgres://postgres:engram@localhost:5432/postgres?sslmode=disable
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Store suite against PostgreSQL
+        run: cargo test -p engram-store --locked --test postgres
+      - name: Server end-to-end against PostgreSQL
+        run: cargo test -p engram-server --locked --test storage
+
   python:
     name: Python SDK
     runs-on: ubuntu-latest

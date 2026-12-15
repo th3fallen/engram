@@ -15,6 +15,11 @@ mod schema;
 mod store;
 mod vector;
 
+#[cfg(feature = "postgres")]
+mod pg;
+#[cfg(feature = "postgres")]
+pub use crate::pg::{PgOptions, PostgresStore};
+
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, MutexGuard, RwLock, RwLockReadGuard, RwLockWriteGuard};
@@ -29,6 +34,44 @@ use crate::vector::{BankVectors, FilterFields};
 
 pub use crate::fts::fts_query;
 pub use crate::schema::SCHEMA_VERSION;
+
+/// True for `postgres://` and `postgresql://` URLs.
+pub fn is_postgres_url(url: &str) -> bool {
+    let u = url.trim_start().to_ascii_lowercase();
+    u.starts_with("postgres://") || u.starts_with("postgresql://")
+}
+
+/// Opens the configured store: PostgreSQL for a `postgres://` URL, otherwise SQLite at the
+/// given path (`sqlite:` prefix optional), or at `default_path` when no URL is set.
+pub async fn open_store(
+    storage: &engram_types::StorageConfig,
+    default_path: &Path,
+) -> Result<Arc<dyn engram_types::Store>> {
+    match storage.url.as_deref().map(str::trim).filter(|u| !u.is_empty()) {
+        Some(url) if is_postgres_url(url) => open_postgres(url, storage).await,
+        other => {
+            let path = match other {
+                Some(u) => PathBuf::from(u.strip_prefix("sqlite://").or_else(|| u.strip_prefix("sqlite:")).unwrap_or(u)),
+                None => default_path.to_path_buf(),
+            };
+            let store = tokio::task::spawn_blocking(move || SqliteStore::open(&path))
+                .await
+                .map_err(|e| Error::Storage(format!("opening sqlite failed: {e}")))??;
+            Ok(Arc::new(store))
+        }
+    }
+}
+
+#[cfg(feature = "postgres")]
+async fn open_postgres(url: &str, storage: &engram_types::StorageConfig) -> Result<Arc<dyn engram_types::Store>> {
+    let opts = PgOptions { url: url.to_string(), schema: storage.schema.clone(), max_connections: storage.max_connections };
+    Ok(Arc::new(PostgresStore::connect(&opts).await?))
+}
+
+#[cfg(not(feature = "postgres"))]
+async fn open_postgres(_url: &str, _storage: &engram_types::StorageConfig) -> Result<Arc<dyn engram_types::Store>> {
+    Err(Error::Config("this build of engram has no PostgreSQL support (enable the `postgres` feature)".into()))
+}
 
 const BUSY_TIMEOUT: Duration = Duration::from_secs(10);
 const MAX_IDLE_READERS: usize = 8;
