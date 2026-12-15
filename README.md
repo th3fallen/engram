@@ -149,24 +149,38 @@ models.
 ## Evaluation
 
 `engram-eval` replays four synthetic multi-month conversations (78 sessions in all) and asks 79
-questions in seven categories, scored by an LLM judge (qwen3:30b). Numbers below are from run8
-(2026-12-09), with local `bge-small-en-v1.5` embeddings and a fixed judge:
+questions in seven categories, scored by an LLM judge (qwen3:30b). The qwen3:30b rows are from run11
+(2026-12-11); the qwen3:8b rows are from run8 (2026-12-09, before reflect follow-ups). All use local
+`bge-small-en-v1.5` embeddings and the eval harness's `jina-reranker-v1-turbo-en` reranker:
 
 | LLM (Ollama) | Answer mode | Consolidation | Overall | Single | Multi-hop | Temporal | Updates | Prefs | Assistant | Abstain |
 |---|---|---|---|---|---|---|---|---|---|---|
-| qwen3:30b | reflect | yes | **94%** | 100 | 89 | 100 | 94 | 100 | 100 | 62 |
-| qwen3:30b | reflect | no | 92% | 100 | 89 | 87 | 94 | 100 | 100 | 75 |
-| qwen3:30b | recall + 1 LLM call | yes | 92% | 100 | 89 | 93 | 94 | 86 | 83 | 100 |
+| qwen3:30b | reflect | no | **100%** | 100 | 100 | 100 | 100 | 100 | 100 | 100 |
+| qwen3:30b | reflect | yes | 97% | 100 | 100 | 100 | 94 | 100 | 100 | 88 |
+| qwen3:30b | recall + 1 LLM call | yes | 91% | 90 | 78 | 93 | 100 | 86 | 92 | 88 |
+| qwen3:30b | recall + 1 LLM call | no | 90% | 90 | 78 | 93 | 89 | 100 | 92 | 88 |
 | qwen3:8b | reflect | no | 84% | 90 | 78 | 87 | 78 | 100 | 83 | 75 |
 | qwen3:8b | recall + 1 LLM call | no | 76% | 80 | 67 | 80 | 72 | 100 | 67 | 75 |
 
-**Recommendation:** qwen3:30b (MoE, ~18 GB VRAM) with `reflect` and consolidation on. qwen3:8b works
-but misses more details. Retain takes about 3 s per session, and recall about 0.2–0.5 s with the
-default reranker.
+Single runs; expect a few points of run-to-run variation (one question is about 1.3%).
+
+**Recommendation:** qwen3:30b (MoE, ~18 GB VRAM) with `reflect`. qwen3:8b works but misses more
+details. Retain takes about 3 s per session, recall under 0.1 s with the turbo reranker (0.2–0.5 s
+with the default `bge-reranker-base`), and a reflect answer about 7 s on average.
 
 **Public benchmark:** `python eval/benchmarks/locomo.py` downloads [LoCoMo](https://github.com/snap-research/locomo)
 (CC BY-NC 4.0, not redistributed here) and converts a seeded subset (by default 2 conversations,
-40 questions each, categories 1–4) for `engram-eval --data eval/benchmarks/locomo`.
+40 questions each, categories 1–4) for `engram-eval --data eval/benchmarks/locomo`. Run11 on that
+subset (80 questions, qwen3:30b, same judge):
+
+| Answer mode | Consolidation | Overall | Single | Multi-hop | Temporal | Open-domain (3 q) |
+|---|---|---|---|---|---|---|
+| reflect | no | **76%** | 78 | 69 | 78 | 67 |
+| reflect | yes | 75% | 76 | 77 | 78 | 33 |
+| recall + 1 LLM call | no | 62% | 63 | 54 | 74 | 0 |
+| recall + 1 LLM call | yes | 60% | 56 | 62 | 70 | 33 |
+
+These are not comparable to published LoCoMo leaderboards, which use the full set and other judges.
 
 Reranker sweep (retrieval only; 71 answerable questions; hit@3 = evidence in the top 3 results):
 
