@@ -256,3 +256,28 @@ async fn reflect_keeps_answer_when_followup_has_nothing_new() {
     assert_eq!(llm.request_count(), 1);
     assert_eq!(r.answer, "Alice mentors.");
 }
+
+#[tokio::test]
+async fn final_round_schema_only_allows_an_answer() {
+    // The model keeps asking to search; the final round's schema has no "search" option.
+    let llm = mock(vec![Box::new(|req: &LlmRequest| {
+        if task(req) != "TASK: reflect" {
+            return None;
+        }
+        let schema = req.json_schema.as_ref().unwrap();
+        if schema["properties"]["action"]["enum"] == json!(["answer"]) {
+            assert!(schema["properties"].get("queries").is_none());
+            return Some(json!({"action": "answer", "answer": "Alice mentors Rust developers."}).to_string());
+        }
+        let p = user_text(req);
+        let n = p.matches(" | ").count();
+        Some(json!({"missing": "more", "action": "search", "queries": [format!("Alice detail {n}")]}).to_string())
+    })]);
+    let e = engine(llm.clone());
+    seed_alice(&e).await;
+    let mut req = ReflectRequest::new("What about Alice?");
+    req.max_iterations = Some(3);
+    let r = e.reflect("b", req).await.unwrap();
+    assert_eq!(r.answer, "Alice mentors Rust developers.");
+    assert_eq!(llm.request_count(), 3);
+}

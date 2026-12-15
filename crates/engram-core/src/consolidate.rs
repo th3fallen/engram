@@ -214,6 +214,51 @@ impl Engine {
                         outcome.referenced.extend(op.facts.iter().copied());
                         continue;
                     }
+                    // The rewrite says the same as another observation (e.g. a split kept the
+                    // part about a topic that already has its own observation): merge into that one.
+                    if text_changed {
+                        let filter = MemoryFilter {
+                            kinds: Some(vec![MemoryKind::Observation]),
+                            user_id: old.user_id.clone(),
+                            agent_id: old.agent_id.clone(),
+                            ..Default::default()
+                        };
+                        let dup_id = store
+                            .vector_search(bank, &emb, &filter, 3)
+                            .await?
+                            .into_iter()
+                            .find(|h| h.id != old.id && h.score >= dedup)
+                            .map(|h| h.id);
+                        if let Some(dup) = match dup_id {
+                            Some(id) => store.get_memory(bank, id).await?,
+                            None => None,
+                        } {
+                            let mut ev = dup.evidence.clone();
+                            let mut moved: Vec<Uuid> = Vec::new();
+                            for e in old.evidence.iter().chain(evidence.iter()) {
+                                if e.memory_id != dup.id && !ev.iter().any(|x| x.memory_id == e.memory_id) {
+                                    ev.push(e.clone());
+                                    moved.push(e.memory_id);
+                                }
+                            }
+                            let newest = support.iter().map(|x| x.mentioned_at).chain([old.mentioned_at]).max().filter(|m| *m > dup.mentioned_at);
+                            let patch = MemoryPatch {
+                                evidence: Some(ev),
+                                proof_count: Some(dup.proof_count.saturating_add(moved.len() as u32)),
+                                mentioned_at: newest,
+                                ..Default::default()
+                            };
+                            let merged = store.update_memory(bank, dup.id, &patch).await?;
+                            store.delete_memory(bank, old.id).await?;
+                            tracing::debug!(from = %old.id, into = %dup.id, "consolidation: merged an observation into its duplicate");
+                            self.history(bank, old.id, HistoryAction::Delete, Some(old.text.clone()), None, "consolidation").await;
+                            self.evidence_links(bank, dup.id, &moved).await;
+                            observations[t] = merged;
+                            outcome.updated += 1;
+                            outcome.referenced.extend(op.facts.iter().copied());
+                            continue;
+                        }
+                    }
                     let (start, end) = time_span(std::iter::once(&old).chain(support.iter().copied()));
                     let mut names: Vec<String> = old.entities.clone();
                     for m in &support {
@@ -377,7 +422,7 @@ impl Engine {
             }
         }
         let n = parts.len();
-        let out: Vec<Op> = parts
+        let mut out: Vec<Op> = parts
             .into_iter()
             .zip(support)
             .enumerate()
@@ -390,6 +435,9 @@ impl Engine {
                 Op { target: (i == keep).then_some(op.target).flatten(), text, facts: f, quotes }
             })
             .collect();
+        // The part that rewrites the target goes first, so the new parts are checked for
+        // duplicates against its new text rather than the old, long one.
+        out.sort_by_key(|o| o.target.is_none());
         tracing::debug!(parts = n, kept = out.len(), "consolidation: split an oversized observation");
         (out.len() >= 2).then_some(out)
     }

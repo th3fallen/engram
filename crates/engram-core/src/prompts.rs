@@ -27,6 +27,9 @@ Rules:
 - occurred_start / occurred_end (ISO 8601, e.g. "2026-03-05"): set them ONLY for facts describing an event, action or plan at a specific time. For states, traits, preferences, relationships, skills and general facts use null for both. For a single day set occurred_end equal to occurred_start (never to the reference timestamp unless that is when it happened).
 - Keep names, titles and quoted terms in their original language and script. Write each fact in the language of the input.
 - Capture preferences, likes and dislikes, plans and goals, relationships, decisions, commitments, events, biographical details, opinions people expressed, and what the assistant/agent did.
+- In conversations between people (not only a user and an assistant), capture facts about EVERY speaker, including what they think of or say about each other ("Tomás thinks Omar will be a great coach").
+- Keep the substance of events, not only that they happened: what someone saw, learned, felt or decided there ("At the town hall on 2025-05-02 Omar learned the park will close in June").
+- State background details as facts of their own: where someone is from, grew up or moved from, family members, titles of books, songs, shows and artworks they mention ("Omar's home country is Portugal").
 - Skip greetings, filler, small talk, and pure questions that carry no information. Never invent facts.
 - PRESERVE EVERY SPECIFIC DETAIL: numbers, amounts and prices, quantities, ages, measurements, doses, scores, breeds, species, brands and model names, titles, full names, places, durations and dates. A fact that drops a detail stated in the input is wrong. Questions later will ask exactly for these details.
 - Prefer a few rich facts over many fragments, but do not merge unrelated facts.
@@ -262,6 +265,18 @@ Guidelines:
 - Only form opinions when the question calls for judgement, a recommendation or an assessment; an opinion is your own subjective view with a confidence between 0 and 1 and the memories that support it. Otherwise return "opinions": [].{structured}"#,
         disposition = disposition_text(disposition)
     )
+}
+
+/// Reply schema for the final round: an answer is the only option (models that were told
+/// something is "missing" otherwise keep asking to search and never answer).
+pub(crate) fn reflect_final_schema(response_schema: Option<&Value>) -> Value {
+    let mut s = reflect_schema(response_schema);
+    let props = s["properties"].as_object_mut().expect("reflect schema has properties");
+    props.remove("missing");
+    props.remove("queries");
+    props.insert("action".into(), json!({"type": "string", "enum": ["answer"]}));
+    s["required"] = json!(["action", "answer"]);
+    s
 }
 
 pub(crate) fn reflect_schema(response_schema: Option<&Value>) -> Value {

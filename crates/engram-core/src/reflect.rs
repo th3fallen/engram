@@ -57,6 +57,7 @@ impl Engine {
             req.response_schema.is_some(),
         );
         let schema = prompts::reflect_schema(req.response_schema.as_ref());
+        let final_schema = prompts::reflect_final_schema(req.response_schema.as_ref());
         let mut queries: Vec<String> = Vec::new();
         let mut final_obj: Option<Value> = None;
         let mut fallback: Option<String> = None;
@@ -65,14 +66,14 @@ impl Engine {
         // Answers the loop turned into a follow-up search because the model said part of the
         // question was not covered. Capped so an unanswerable question cannot eat every round.
         let mut followups = 0usize;
-        // The answer given before such a follow-up: used if the follow-up finds nothing new.
+        // The latest answer given in a round that went on to search: used if no later round answers.
         let mut held: Option<Value> = None;
         for round in 0..max_iterations {
             let last = round + 1 == max_iterations || force_answer;
             let user = build_user_message(&query, req.context.as_deref(), &models, &pool, &queries, req.response_schema.as_ref(), last, max_iterations - round - 1);
 
             let llm_req = LlmRequest::new(system.clone(), user)
-                .with_schema(schema.clone())
+                .with_schema(if last { final_schema.clone() } else { schema.clone() })
                 .temperature(self.config.llm.temperature);
             match call_json(self.deps.llm.as_ref(), llm_req).await? {
                 JsonReply::Json(v) => {
@@ -104,7 +105,8 @@ impl Engine {
                             final_obj = Some(v);
                             break;
                         }
-                        if followup && has_answer {
+                        if has_answer {
+                            // Kept in case no later round produces an answer.
                             held = Some(v.clone());
                         }
                         // Nothing new to look for: the next round must answer.
@@ -117,6 +119,10 @@ impl Engine {
                     }
                     if has_answer {
                         final_obj = Some(v);
+                    } else if !last {
+                        // Neither an answer nor anything new to search: ask once more, as the final round.
+                        force_answer = true;
+                        continue;
                     } else {
                         tracing::warn!("reflect: final round produced no answer");
                     }

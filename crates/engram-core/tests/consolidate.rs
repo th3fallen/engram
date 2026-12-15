@@ -306,3 +306,46 @@ async fn failed_split_keeps_the_observation_whole() {
     let obs = e.list_memories("b", MemoryFilter::kinds(&[MemoryKind::Observation]), None, Page::default()).await.unwrap();
     assert_eq!(obs.memories[0].text, long.trim());
 }
+
+#[tokio::test]
+async fn update_that_duplicates_another_observation_merges_them() {
+    let adoption = "Maya adopted a border collie mix named Biscuit from the Oregon Humane Society.";
+    let consolidate = move |req: &LlmRequest| -> Option<String> {
+        if task(req) != "TASK: consolidate" {
+            return None;
+        }
+        let p = user_text(req);
+        if p.contains("[O1]") {
+            // The model trims the long observation down to the part another observation already says.
+            let o = p.lines().find(|l| l.starts_with("[O") && l.contains("training")).and_then(|l| l[1..].split(']').next()).unwrap().to_string();
+            let f = flabel(&p, "Kong");
+            Some(json!({"operations": [{"op": "update", "target": o, "text": adoption, "facts": [f]}]}).to_string())
+        } else {
+            let a = flabel(&p, "adopted");
+            let b = flabel(&p, "training");
+            Some(json!({"operations": [
+                {"op": "create", "text": adoption, "facts": [a]},
+                {"op": "create", "text": "Maya adopted a border collie mix named Biscuit from the Oregon Humane Society, and follows a training plan for his chewing.", "facts": [b]}
+            ]}).to_string())
+        }
+    };
+    let llm = mock(vec![
+        rule("extract_facts", "first", facts_json(&[
+            fact("Maya adopted Biscuit, a border collie mix, from the Oregon Humane Society on 2026-02-07.", "world", None, &[("Biscuit", "other")], &[]),
+            fact("Maya started a training plan for Biscuit's chewing on 2026-02-02.", "world", None, &[("Biscuit", "other")], &[]),
+        ])),
+        rule("extract_facts", "second", facts_json(&[fact("Maya bought Biscuit a Kong to stop the chewing.", "world", None, &[("Biscuit", "other")], &[])])),
+        Box::new(consolidate),
+    ]);
+    let e = engine(llm);
+    e.retain("b", content("first")).await.unwrap();
+    assert_eq!(e.consolidate("b").await.unwrap().created, 2);
+    e.retain("b", content("second")).await.unwrap();
+    e.consolidate("b").await.unwrap();
+    let obs = e.list_memories("b", MemoryFilter::kinds(&[MemoryKind::Observation]), None, Page::default()).await.unwrap();
+    let texts: Vec<&str> = obs.memories.iter().map(|m| m.text.as_str()).collect();
+    assert_eq!(obs.total, 1, "duplicate observations must be merged: {texts:?}");
+    let kept = &obs.memories[0];
+    assert_eq!(kept.text, adoption);
+    assert_eq!(kept.evidence.len(), 3, "evidence of both observations and the new fact is kept");
+}
